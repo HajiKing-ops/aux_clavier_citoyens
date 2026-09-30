@@ -1,0 +1,6 @@
+@Aux_Claviers_Citoyens.Api_HostAddress = http://localhost:5174
+
+GET {{Aux_Claviers_Citoyens.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
