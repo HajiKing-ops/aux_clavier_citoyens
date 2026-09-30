@@ -15,7 +15,8 @@ namespace Aux_Claviers_Citoyens.Api.Data
         public DbSet<Jeu> Jeu { set; get; }
         public DbSet<Joueurs> Joueur { set; get; }
         public DbSet<Matchs> Matchs { set; get; }
-        public DbSet<Organisateur> Organisateur { set; get; }
+        public DbSet<Utilisateur> Utilisateur { set; get; }
+
         public DbSet<Round> Round { set; get; }
         public DbSet<Tournoi> Tournoi { set; get; }
         public DbSet<Tournoi> evenement { set; get; }

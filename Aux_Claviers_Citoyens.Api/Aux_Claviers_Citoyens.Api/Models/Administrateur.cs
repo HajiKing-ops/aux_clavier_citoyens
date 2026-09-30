@@ -1,6 +1,15 @@
-﻿namespace Aux_Claviers_Citoyens.Api.Models
+﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations;
+
+namespace Aux_Claviers_Citoyens.Api.Models
 {
-    public class Admin
+    [Table("administrateur")]
+    public class Administrateur
     {
+            [Key]
+            [Column("Id")]
+            public int Id { set; get; }
+            
+        
     }
 }

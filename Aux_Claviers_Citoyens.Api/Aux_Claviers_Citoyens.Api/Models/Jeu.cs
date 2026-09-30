@@ -1,7 +1,24 @@
-﻿namespace Aux_Claviers_Citoyens.Api.Models
+﻿using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations;
+
+namespace Aux_Claviers_Citoyens.Api.Models
 {
+    [Table("jeu")]
     public class Jeu
     {
-        
+        [Key]
+        [Column("Id_jeu")]
+        public int Id_jeu { get; set; }
+
+        [Column("titre_jeu")]
+        [MaxLength(50)]
+        public string? titre_jeu { get; set; }
+
+        [Column("url_image_jeu")]
+        [MaxLength(250)]
+        public string? url_image_jeu { get; set; }
+
+
     }
 }

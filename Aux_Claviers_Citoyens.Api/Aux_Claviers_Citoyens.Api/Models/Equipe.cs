@@ -15,7 +15,7 @@ namespace Aux_Claviers_Citoyens.Api.Models
         public string? nom_equipe { get; set; }
 
         [Column("url_image_equipe")]
-        [MaxLength(50)]
+        [MaxLength(250)]
         public string? url_image_equipe { get; set; }
 
         [Column("point_equipe")]
