@@ -1,12 +1,361 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\",
-  "Documents": [],
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|c:\\users\\r.salamzada\\source\\repos\\aux_claviers_citoyens.api\\aux_claviers_citoyens.api\\controllers\\utilisateurcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|solutionrelative:aux_claviers_citoyens.api\\controllers\\utilisateurcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|c:\\users\\r.salamzada\\source\\repos\\aux_claviers_citoyens.api\\aux_claviers_citoyens.api\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|solutionrelative:aux_claviers_citoyens.api\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|c:\\users\\r.salamzada\\source\\repos\\aux_claviers_citoyens.api\\aux_claviers_citoyens.api\\dtos\\createutilisateurdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|solutionrelative:aux_claviers_citoyens.api\\dtos\\createutilisateurdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|c:\\users\\r.salamzada\\source\\repos\\aux_claviers_citoyens.api\\aux_claviers_citoyens.api\\controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|solutionrelative:aux_claviers_citoyens.api\\controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|c:\\users\\r.salamzada\\source\\repos\\aux_claviers_citoyens.api\\aux_claviers_citoyens.api\\models\\evenement.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|solutionrelative:aux_claviers_citoyens.api\\models\\evenement.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|c:\\users\\r.salamzada\\source\\repos\\aux_claviers_citoyens.api\\aux_claviers_citoyens.api\\data\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|solutionrelative:aux_claviers_citoyens.api\\data\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|c:\\users\\r.salamzada\\source\\repos\\aux_claviers_citoyens.api\\aux_claviers_citoyens.api\\helpers\\passwordhelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|solutionrelative:aux_claviers_citoyens.api\\helpers\\passwordhelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|c:\\users\\r.salamzada\\source\\repos\\aux_claviers_citoyens.api\\aux_claviers_citoyens.api\\models\\participer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|solutionrelative:aux_claviers_citoyens.api\\models\\participer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|c:\\users\\r.salamzada\\source\\repos\\aux_claviers_citoyens.api\\aux_claviers_citoyens.api\\services\\rolesservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|solutionrelative:aux_claviers_citoyens.api\\services\\rolesservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|c:\\users\\r.salamzada\\source\\repos\\aux_claviers_citoyens.api\\aux_claviers_citoyens.api\\services\\iroleservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|solutionrelative:aux_claviers_citoyens.api\\services\\iroleservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|c:\\users\\r.salamzada\\source\\repos\\aux_claviers_citoyens.api\\aux_claviers_citoyens.api\\dtos\\loginresponsedto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|solutionrelative:aux_claviers_citoyens.api\\dtos\\loginresponsedto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|c:\\users\\r.salamzada\\source\\repos\\aux_claviers_citoyens.api\\aux_claviers_citoyens.api\\models\\refreshtoken.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|solutionrelative:aux_claviers_citoyens.api\\models\\refreshtoken.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|c:\\users\\r.salamzada\\source\\repos\\aux_claviers_citoyens.api\\aux_claviers_citoyens.api\\models\\utilisateur.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|solutionrelative:aux_claviers_citoyens.api\\models\\utilisateur.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|c:\\users\\r.salamzada\\source\\repos\\aux_claviers_citoyens.api\\aux_claviers_citoyens.api\\dtos\\loginrequestdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|solutionrelative:aux_claviers_citoyens.api\\dtos\\loginrequestdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|c:\\users\\r.salamzada\\source\\repos\\aux_claviers_citoyens.api\\aux_claviers_citoyens.api\\models\\administrateur.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|solutionrelative:aux_claviers_citoyens.api\\models\\administrateur.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|c:\\users\\r.salamzada\\source\\repos\\aux_claviers_citoyens.api\\aux_claviers_citoyens.api\\models\\jeu.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|solutionrelative:aux_claviers_citoyens.api\\models\\jeu.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|c:\\users\\r.salamzada\\source\\repos\\aux_claviers_citoyens.api\\aux_claviers_citoyens.api\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|solutionrelative:aux_claviers_citoyens.api\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|c:\\users\\r.salamzada\\source\\repos\\aux_claviers_citoyens.api\\aux_claviers_citoyens.api\\models\\joueurs.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|solutionrelative:aux_claviers_citoyens.api\\models\\joueurs.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|c:\\users\\r.salamzada\\source\\repos\\aux_claviers_citoyens.api\\aux_claviers_citoyens.api\\models\\equipe.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|solutionrelative:aux_claviers_citoyens.api\\models\\equipe.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|c:\\users\\r.salamzada\\source\\repos\\aux_claviers_citoyens.api\\aux_claviers_citoyens.api\\models\\matchs.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C6C16D5F-4F3B-A6C3-E74B-9F947699CCB9}|Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api.csproj|solutionrelative:aux_claviers_citoyens.api\\models\\matchs.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
       "VerticalTabListWidth": 256,
-      "DocumentGroups": []
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 2,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "Jeu.cs",
+              "DocumentMoniker": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Models\\Jeu.cs",
+              "RelativeDocumentMoniker": "Aux_Claviers_Citoyens.Api\\Models\\Jeu.cs",
+              "ToolTip": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Models\\Jeu.cs",
+              "RelativeToolTip": "Aux_Claviers_Citoyens.Api\\Models\\Jeu.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-09-30T15:06:03.379Z",
+              "IsPinned": true,
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "CreateUtilisateurDto.cs",
+              "DocumentMoniker": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\DTOs\\CreateUtilisateurDto.cs",
+              "RelativeDocumentMoniker": "Aux_Claviers_Citoyens.Api\\DTOs\\CreateUtilisateurDto.cs",
+              "ToolTip": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\DTOs\\CreateUtilisateurDto.cs",
+              "RelativeToolTip": "Aux_Claviers_Citoyens.Api\\DTOs\\CreateUtilisateurDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAqwAYAAAAkAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-01T14:28:16.894Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "UtilisateurController.cs",
+              "DocumentMoniker": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Controllers\\UtilisateurController.cs",
+              "RelativeDocumentMoniker": "Aux_Claviers_Citoyens.Api\\Controllers\\UtilisateurController.cs",
+              "ToolTip": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Controllers\\UtilisateurController.cs",
+              "RelativeToolTip": "Aux_Claviers_Citoyens.Api\\Controllers\\UtilisateurController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABUAAAAfAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-01T14:26:59.15Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "LoginResponseDto.cs",
+              "DocumentMoniker": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\DTOs\\LoginResponseDto.cs",
+              "RelativeDocumentMoniker": "Aux_Claviers_Citoyens.Api\\DTOs\\LoginResponseDto.cs",
+              "ToolTip": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\DTOs\\LoginResponseDto.cs",
+              "RelativeToolTip": "Aux_Claviers_Citoyens.Api\\DTOs\\LoginResponseDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAqwAkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-01T14:07:51.913Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "AppDbContext.cs",
+              "DocumentMoniker": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Data\\AppDbContext.cs",
+              "RelativeDocumentMoniker": "Aux_Claviers_Citoyens.Api\\Data\\AppDbContext.cs",
+              "ToolTip": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Data\\AppDbContext.cs",
+              "RelativeToolTip": "Aux_Claviers_Citoyens.Api\\Data\\AppDbContext.cs",
+              "ViewState": "AgIAAAIAAAAAAAAAAADwvxQAAAAzAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-01T14:07:05.597Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "RefreshToken.cs",
+              "DocumentMoniker": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Models\\RefreshToken.cs",
+              "RelativeDocumentMoniker": "Aux_Claviers_Citoyens.Api\\Models\\RefreshToken.cs",
+              "ToolTip": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Models\\RefreshToken.cs",
+              "RelativeToolTip": "Aux_Claviers_Citoyens.Api\\Models\\RefreshToken.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-01T14:03:03.09Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "IRoleService.cs",
+              "DocumentMoniker": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Services\\IRoleService.cs",
+              "RelativeDocumentMoniker": "Aux_Claviers_Citoyens.Api\\Services\\IRoleService.cs",
+              "ToolTip": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Services\\IRoleService.cs",
+              "RelativeToolTip": "Aux_Claviers_Citoyens.Api\\Services\\IRoleService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAEAAAAdAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-01T13:30:48.537Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "RolesService.cs",
+              "DocumentMoniker": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Services\\RolesService.cs",
+              "RelativeDocumentMoniker": "Aux_Claviers_Citoyens.Api\\Services\\RolesService.cs",
+              "ToolTip": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Services\\RolesService.cs",
+              "RelativeToolTip": "Aux_Claviers_Citoyens.Api\\Services\\RolesService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAQAAAAnAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-01T13:28:12.839Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "PasswordHelper.cs",
+              "DocumentMoniker": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Helpers\\PasswordHelper.cs",
+              "RelativeDocumentMoniker": "Aux_Claviers_Citoyens.Api\\Helpers\\PasswordHelper.cs",
+              "ToolTip": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Helpers\\PasswordHelper.cs",
+              "RelativeToolTip": "Aux_Claviers_Citoyens.Api\\Helpers\\PasswordHelper.cs",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAAABYAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-01T13:26:02.62Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "LoginRequestDto.cs",
+              "DocumentMoniker": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\DTOs\\LoginRequestDto.cs",
+              "RelativeDocumentMoniker": "Aux_Claviers_Citoyens.Api\\DTOs\\LoginRequestDto.cs",
+              "ToolTip": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\DTOs\\LoginRequestDto.cs",
+              "RelativeToolTip": "Aux_Claviers_Citoyens.Api\\DTOs\\LoginRequestDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAqwAkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-01T13:23:30.281Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "AuthController.cs",
+              "DocumentMoniker": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Controllers\\AuthController.cs",
+              "RelativeDocumentMoniker": "Aux_Claviers_Citoyens.Api\\Controllers\\AuthController.cs",
+              "ToolTip": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Controllers\\AuthController.cs",
+              "RelativeToolTip": "Aux_Claviers_Citoyens.Api\\Controllers\\AuthController.cs",
+              "ViewState": "AgIAAEEAAAAAAAAAAAAuwDYAAAAgAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-01T13:20:26.931Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "Utilisateur.cs",
+              "DocumentMoniker": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Models\\Utilisateur.cs",
+              "RelativeDocumentMoniker": "Aux_Claviers_Citoyens.Api\\Models\\Utilisateur.cs",
+              "ToolTip": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Models\\Utilisateur.cs",
+              "RelativeToolTip": "Aux_Claviers_Citoyens.Api\\Models\\Utilisateur.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAAcAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-09-30T15:45:34.961Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "participer.cs",
+              "DocumentMoniker": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Models\\participer.cs",
+              "RelativeDocumentMoniker": "Aux_Claviers_Citoyens.Api\\Models\\participer.cs",
+              "ToolTip": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Models\\participer.cs",
+              "RelativeToolTip": "Aux_Claviers_Citoyens.Api\\Models\\participer.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAqwAkAAAAdAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-09-30T15:43:19.503Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "Evenement.cs",
+              "DocumentMoniker": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Models\\Evenement.cs",
+              "RelativeDocumentMoniker": "Aux_Claviers_Citoyens.Api\\Models\\Evenement.cs",
+              "ToolTip": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Models\\Evenement.cs",
+              "RelativeToolTip": "Aux_Claviers_Citoyens.Api\\Models\\Evenement.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-09-30T15:41:12.958Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 19,
+              "Title": "Matchs.cs",
+              "DocumentMoniker": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Models\\Matchs.cs",
+              "RelativeDocumentMoniker": "Aux_Claviers_Citoyens.Api\\Models\\Matchs.cs",
+              "ToolTip": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Models\\Matchs.cs",
+              "RelativeToolTip": "Aux_Claviers_Citoyens.Api\\Models\\Matchs.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB4AAAAjAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-09-30T15:25:43.473Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 17,
+              "Title": "Joueurs.cs",
+              "DocumentMoniker": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Models\\Joueurs.cs",
+              "RelativeDocumentMoniker": "Aux_Claviers_Citoyens.Api\\Models\\Joueurs.cs",
+              "ToolTip": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Models\\Joueurs.cs",
+              "RelativeToolTip": "Aux_Claviers_Citoyens.Api\\Models\\Joueurs.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAdAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-09-30T15:14:24.65Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
+              "Title": "Equipe.cs",
+              "DocumentMoniker": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Models\\Equipe.cs",
+              "RelativeDocumentMoniker": "Aux_Claviers_Citoyens.Api\\Models\\Equipe.cs",
+              "ToolTip": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Models\\Equipe.cs",
+              "RelativeToolTip": "Aux_Claviers_Citoyens.Api\\Models\\Equipe.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAqwAMAAAAKAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-09-30T14:59:14.168Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 16,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\appsettings.json",
+              "RelativeDocumentMoniker": "Aux_Claviers_Citoyens.Api\\appsettings.json",
+              "ToolTip": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\appsettings.json",
+              "RelativeToolTip": "Aux_Claviers_Citoyens.Api\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAZAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-09-30T13:24:12.046Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "Administrateur.cs",
+              "DocumentMoniker": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Models\\Administrateur.cs",
+              "RelativeDocumentMoniker": "Aux_Claviers_Citoyens.Api\\Models\\Administrateur.cs",
+              "ToolTip": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Models\\Administrateur.cs",
+              "RelativeToolTip": "Aux_Claviers_Citoyens.Api\\Models\\Administrateur.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAAZAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-09-30T13:37:15.099Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Program.cs",
+              "RelativeDocumentMoniker": "Aux_Claviers_Citoyens.Api\\Program.cs",
+              "ToolTip": "C:\\Users\\r.salamzada\\source\\repos\\Aux_Claviers_Citoyens.Api\\Aux_Claviers_Citoyens.Api\\Program.cs",
+              "RelativeToolTip": "Aux_Claviers_Citoyens.Api\\Program.cs",
+              "ViewState": "AgIAAEgAAAAAAAAAAAAAAGUAAAAKAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-09-30T13:19:57.824Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Aux_Claviers_Citoyens.Api.Models
 {
     [Table("participer")]
-    public class participer
+    public class Participer
     {
         [Key]
         [Column("Id_equipe")]

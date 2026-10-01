@@ -1,5 +1,10 @@
 using Aux_Claviers_Citoyens.Api.Data;
 using Microsoft.EntityFrameworkCore;
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using Aux_Claviers_Citoyens.Api.Service;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,7 +19,65 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 });
 
-// Add services to the container.
+// Register application services used by controllers
+builder.Services.AddScoped<IRoleService, RoleService>();
+
+// CORS policy - allows the Flutter web client to send requests with cookies
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFlutterWeb", policy =>
+    {
+        policy.WithOrigins()
+        .AllowAnyMethod()
+        .AllowAnyHeader();
+    });
+});
+
+
+// Configuration JWT authentication and custom validation events
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        // Read JWT setting from configuration
+        var jwtKey = builder.Configuration["Jwt:Key"];
+        var jwtIssuer = builder.Configuration["Jwt:Issuer"];
+        var jwtAudience = builder.Configuration["Jwt:Audience"];
+
+        // Validate issuer, audience, lifetime and signing key
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+
+            ValidIssuer = jwtIssuer,
+            ValidAudience = jwtAudience,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtKey!)),
+            ClockSkew = TimeSpan.Zero
+        };
+
+        options.Events = new JwtBearerEvents
+        {
+            // Reading JWt from the HttpOnly AccessToken cookie
+            OnMessageReceived = context =>
+            {
+                var accessToken = context.Request.Cookies["AccessToken"];
+                if (!string.IsNullOrWhiteSpace(accessToken))
+                {
+                    context.Token = accessToken;
+                }
+                return Task.CompletedTask;
+
+            },
+           
+        };
+
+    });
+
+builder.Services.AddAuthorization();
+
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -29,7 +92,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("AllowFlutterWeb"); // Apply CORS before authentication
 
+app.UseAuthentication(); //  Validate the JWT from the AccessToken cookie
 app.UseAuthorization();
 
 app.MapControllers();
