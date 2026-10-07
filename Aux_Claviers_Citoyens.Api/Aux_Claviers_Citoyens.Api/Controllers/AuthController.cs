@@ -8,7 +8,9 @@ namespace Microsoft.AspNetCore.Identity.Data;
 using Microsoft.EntityFrameworkCore;
 using System.IdentityModel.Tokens.Jwt;
 
+[ApiController] // Enables model validation and smart binding 
 
+[Route("api/")] // Base route for all endpoints in this controller
 public class AuthController : ControllerBase
     {
         private readonly AppDbContext _context; // Database context injected by DI
@@ -77,7 +79,7 @@ public class AuthController : ControllerBase
         var refreshTokenEntity = new RefreshToken()
         {
             TokenHash = refreshTokenHash,
-            Id_Utilisateur = user.Id,
+            Id = user.Id,
             CreatedAt = DateTime.UtcNow,
             ExpiresAt = DateTime.UtcNow.AddDays(7),
             RevokedAt = null,

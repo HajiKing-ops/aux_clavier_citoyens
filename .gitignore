@@ -2,4 +2,5 @@
 .vscode/
 .vs/
 .env
-.obj
+obj/
+bin/

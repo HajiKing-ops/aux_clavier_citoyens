@@ -18,13 +18,13 @@ public class RoleService : IRoleService
            .AnyAsync(e => e.Id_joueurs == idUtilisateur);
 
         if (isJoueurs)
-            return "Etudiant";
+            return "Joueur";
 
         var isAdmin = await _context.Administrateur.AsNoTracking()
             .AnyAsync(r => r.Id == idUtilisateur);
 
         if (isAdmin)
-            return "Enseignant"; 
+            return "Admin"; 
         return null;
 
     }

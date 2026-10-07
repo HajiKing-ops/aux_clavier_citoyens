@@ -32,8 +32,8 @@ namespace Aux_Claviers_Citoyens.Api.Models
         [MaxLength(256)]
         public string? ReplacedByTokenHash { get; set; }
 
-        [Column("Id_Utilisateur")]
-        public int Id_Utilisateur { get; set; }
+        [Column("Id")]
+        public int Id { get; set; }
 
     }
 }
