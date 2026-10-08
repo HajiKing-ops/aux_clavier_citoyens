@@ -1,9 +1,10 @@
 using Aux_Claviers_Citoyens.Api.Data;
-using Microsoft.EntityFrameworkCore;
-using System.Text;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
 using Aux_Claviers_Citoyens.Api.Service;
+using Aux_Claviers_Citoyens.Api.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,6 +22,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // Register application services used by controllers
 builder.Services.AddScoped<IRoleService, RoleService>();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 // CORS policy - allows the Flutter web client to send requests with cookies
 builder.Services.AddCors(options =>
