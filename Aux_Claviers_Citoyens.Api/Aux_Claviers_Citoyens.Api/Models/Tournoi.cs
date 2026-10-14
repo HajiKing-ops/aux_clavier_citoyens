@@ -8,7 +8,8 @@ namespace Aux_Claviers_Citoyens.Api.Models
     {
         [Key]
         [Column("Id_tournoi")]
-        public int Id_tournoi { get; set; }
+        [MaxLength(36)]
+        public string? Id_tournoi { get; set; }
 
         [Column("nom_tournoi")]
         [MaxLength(50)]
@@ -23,12 +24,9 @@ namespace Aux_Claviers_Citoyens.Api.Models
         [Column("date_fin")]
         public DateTime? date_fin { get; set; }
 
-        [Column("Jeu_tournoi")]
-        [MaxLength(50)]
-        public string? Jeu_tournoi { get; set; }
-
         [Column("Id_jeu")]
-        public int Id_jeu { get; set; }
+        [MaxLength(36)]
+        public string? Id_jeu { get; set; }
 
 
     }

@@ -8,7 +8,8 @@ namespace Aux_Claviers_Citoyens.Api.Models
     {
         [Key]
         [Column("Id_equipe")]
-        public int Id_equipe { get; set; }
+        [MaxLength(36)]
+        public string? Id_equipe { get; set; }
 
         [Column("Id_match")]
         public int Id_match { get; set; }

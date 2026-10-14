@@ -9,14 +9,15 @@ namespace Aux_Claviers_Citoyens.Api.Models
     {
         [Key]
         [Column("Id_jeu")]
-        public int Id_jeu { get; set; }
+        [MaxLength(36)]
+        public string? Id_jeu { get; set; }
 
         [Column("titre_jeu")]
         [MaxLength(50)]
         public string? titre_jeu { get; set; }
 
         [Column("url_image_jeu")]
-        [MaxLength(250)]
+        [MaxLength(255)]
         public string? url_image_jeu { get; set; }
 
 
