@@ -31,17 +31,17 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequestDto request)
     {
-        var loginFromFlutter = request.Login;
+        var emailFromFlutter = request.Email;
         var pwdFromFlutter = request.Pwd;
 
         //Validate required login fileds
-        if (string.IsNullOrWhiteSpace(loginFromFlutter) || string.IsNullOrWhiteSpace(pwdFromFlutter))
+        if (string.IsNullOrWhiteSpace(emailFromFlutter) || string.IsNullOrWhiteSpace(pwdFromFlutter))
         {
             return BadRequest();
         }
-        //find user wiht login
+        //find user with login
         var user = await _context.Utilisateur
-            .FirstOrDefaultAsync(u => u.Login == loginFromFlutter);
+            .FirstOrDefaultAsync(u => u.email == emailFromFlutter);
         //valid
         if (user == null)
         {
@@ -69,7 +69,7 @@ public class AuthController : ControllerBase
         }
         var tokenFamilyId = Guid.NewGuid().ToString(); // create a new refresh token family identifier 
 
-        var (refreshTokenHash, accessToken, refreshToken) = JwtHelper.CreateTokens(_configuration, user.Id, role, user.Login!); // Create access and refresh tokens for the authenticated user
+        var (refreshTokenHash, accessToken, refreshToken) = JwtHelper.CreateTokens(_configuration, user.Id, role, user.email!); // Create access and refresh tokens for the authenticated user
 
         // Store authentication values in HttpOnly cookies
         StoreAccessTokenCookie(accessToken);
@@ -93,7 +93,7 @@ public class AuthController : ControllerBase
         var response = new LoginResponseDto
         {
            Id = user.Id,
-           Login = user.Login ?? string.Empty,
+           Email = user.email ?? string.Empty,
            Role = role,
         };
 
