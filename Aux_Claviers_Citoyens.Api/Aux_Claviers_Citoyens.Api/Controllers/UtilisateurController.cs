@@ -1,5 +1,4 @@
-﻿using Aux_Claviers_Citoyens.Api.Data;
-using Aux_Claviers_Citoyens.Api.DTOs;
+﻿using Aux_Claviers_Citoyens.Api.DTOs;
 using Aux_Claviers_Citoyens.Api.Helpers;
 using Aux_Claviers_Citoyens.Api.Models;
 using Aux_Claviers_Citoyens.Api.Interface;
@@ -7,6 +6,7 @@ using Aux_Claviers_Citoyens.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Owin.Security.Provider;
 
 
 namespace PFMPManager.Api.Controllers
@@ -17,14 +17,14 @@ namespace PFMPManager.Api.Controllers
 
     public class UtilisateurController : ControllerBase
     {
-        private readonly AppDbContext _context;
         private readonly ICurrentUserService _currentUserService;
         private readonly IUtilisateurRepository _utilisateurRepository;
+        private readonly IUtilisateurService _utilisateurService;
 
-        //DI container injects AppDbContext registered om program.cs
-        public UtilisateurController(AppDbContext context, ICurrentUserService currentUserService, IUtilisateurRepository utilisateurRepository)
+        
+        public UtilisateurController( ICurrentUserService currentUserService, IUtilisateurRepository utilisateurRepository, IUtilisateurService utilisateurService)
         {
-            _context = context;
+            _utilisateurService = utilisateurService;
             _currentUserService = currentUserService;
             _utilisateurRepository = utilisateurRepository;
 
@@ -35,85 +35,93 @@ namespace PFMPManager.Api.Controllers
         public async Task<IActionResult> CreateUtilisateur(CreateUtilisateurDto request)
         {
             
-         
-
             var email = request.email;
 
             var pwd = request.pwd;
             var nom = request.nom;
 
-            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(nom))
+            if (!ValidationField(nom,pwd,email))
             {
-                return BadRequest("Invalid email or name");
+                return BadRequest("Fields are invalid");
 
             }
-            if(string.IsNullOrWhiteSpace(pwd) || pwd.Length < 8 || pwd.Length > 48)
+            if(!ValidationPwd(pwd))
             {
                 return BadRequest("Invalid pwd");
             }
             
-
+            
 
             var query = new CreateUtilisateurDto
             {
-                email = email,
+                email = email.Trim(),
                 pwd = pwd,
-                nom = nom
+                nom = nom.Trim()
             };
-            var respond =  await _utilisateurRepository.CreateUtilisateurAsync(query);
-           
+            var respond = await _utilisateurService.CreateUtilisateurAsync(query);
             if(!respond.IsSuccess)
             {
-                if(respond.ErrorCode == "EmailAlreadyExists")
+                if (respond.ErrorCode  == "EmailAlreadyExists")
                 {
-                    return BadRequest("Email already exist chose another one");
+                    return Conflict("Email already exists try another one");
                 }
+                return BadRequest();
             }
             
-            return Ok(respond.Data);
+            return StatusCode(201,respond.Data);
         }
 
         [HttpPut("update")]
-        public async Task<IActionResult> UpdateUtilisateur(UpdateUtilisateur request)
+        public async Task<IActionResult> UpdateUtilisateur(UpdateUtilisateurDto request)
         {
             var user = _currentUserService.GetCurrentUser(User);
             if (!user.IsSuccess)
             {
                 return Unauthorized(user.ErrorCode);
             }
-            var idUtilisateur = user.Data.UserId;
 
-            var login = request.email;
+            var idUtilisateur = user.Data!.UserId;
+            var email = request.email;
             var pwd = request.pwd;
-            var nom = request.;
+            var nom = request.nom;
 
-            if (string.IsNullOrWhiteSpace(login) || string.IsNullOrWhiteSpace(pwd) || string.IsNullOrWhiteSpace(nom))
+            
+            var query = await _utilisateurService.UpdateUtilisateurAsync(request, idUtilisateur);
+            if(!query.IsSuccess)
             {
+                if(query.ErrorCode == "UserNotFound")
+                {
+                    return BadRequest("User Not found");
+                }
+                if(query.ErrorCode == "InvalidPassword")
+                {
+                    return BadRequest("invalid password");
+                }
+                if(query.ErrorCode == "EmailAlreadyExists")
+                {
+                    return Conflict("Email already exists try another one");
+                }
                 return BadRequest();
+            }
+            return Ok(query.Data);
+        }
+
+        private bool ValidationField(string nom, string pwd, string email)
+        {
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(pwd) || string.IsNullOrWhiteSpace(nom))
+            {
+                return false;
 
             }
+            return true;
+        }
+        private bool ValidationPwd(string pwd)
+        {
             if (pwd.Length < 8 || pwd.Length > 48)
             {
-                return BadRequest("mdp il faut etre entre 8 et 48");
+                return false;
             }
-            var pwdHash = PasswordHelper.HashPassword(request.pwd!);
-
-            var query = await _context.Utilisateur.FirstOrDefaultAsync(u=> u.Id == idUtilisateur);
-            if(query == null)
-            {
-                return BadRequest();
-            }
-            query.Login = login;
-            query.nom = nom;
-            query.Pwd = pwdHash;
-            await _context.SaveChangesAsync();
-
-            var update = new CreateUtilisateurDto
-            {
-                login = login,
-                nom = nom,
-            };
-            return Ok(update);
+            return true;
         }
 
 

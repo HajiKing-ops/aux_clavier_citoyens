@@ -25,7 +25,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // Register application services used by controllers
 builder.Services.AddScoped<IRoleService, RoleService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
-builder.Services.AddScoped<UtilisateurService>();
+builder.Services.AddScoped<IUtilisateurService,UtilisateurService>();
 builder.Services.AddScoped<IUtilisateurRepository, UtilisateurRepository>();
 
 // CORS policy - allows the Flutter web client to send requests with cookies
