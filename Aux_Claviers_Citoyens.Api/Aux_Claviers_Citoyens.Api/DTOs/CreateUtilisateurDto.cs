@@ -4,7 +4,6 @@
     {
         public string? email { get;  set; }
         public string? pwd { get; set; }
-        public int? id { get; set; }
-        public string? role { get; set; }
+        public string? nom { get; set; }
     }
 }

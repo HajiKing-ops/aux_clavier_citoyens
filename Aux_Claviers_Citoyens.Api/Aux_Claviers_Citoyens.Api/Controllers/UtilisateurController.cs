@@ -2,6 +2,7 @@
 using Aux_Claviers_Citoyens.Api.DTOs;
 using Aux_Claviers_Citoyens.Api.Helpers;
 using Aux_Claviers_Citoyens.Api.Models;
+using Aux_Claviers_Citoyens.Api.Interface;
 using Aux_Claviers_Citoyens.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -18,12 +19,14 @@ namespace PFMPManager.Api.Controllers
     {
         private readonly AppDbContext _context;
         private readonly ICurrentUserService _currentUserService;
+        private readonly IUtilisateurRepository _utilisateurRepository;
 
         //DI container injects AppDbContext registered om program.cs
-        public UtilisateurController(AppDbContext context, ICurrentUserService currentUserService)
+        public UtilisateurController(AppDbContext context, ICurrentUserService currentUserService, IUtilisateurRepository utilisateurRepository)
         {
             _context = context;
             _currentUserService = currentUserService;
+            _utilisateurRepository = utilisateurRepository;
 
         }
 
@@ -34,51 +37,55 @@ namespace PFMPManager.Api.Controllers
             
          
 
-            var login = request.login;
+            var email = request.email;
 
             var pwd = request.pwd;
             var nom = request.nom;
 
-            if (string.IsNullOrWhiteSpace(login) || string.IsNullOrWhiteSpace(pwd) || string.IsNullOrWhiteSpace(nom))
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(nom))
             {
-                return BadRequest();
+                return BadRequest("Invalid email or name");
 
             }
-
-            var pwdHash = PasswordHelper.HashPassword(request.pwd!);
-
-            var query = new Utilisateur
+            if(string.IsNullOrWhiteSpace(pwd) || pwd.Length < 8 || pwd.Length > 48)
             {
-                Login = login,
-                Pwd = pwdHash,
+                return BadRequest("Invalid pwd");
+            }
+            
+
+
+            var query = new CreateUtilisateurDto
+            {
+                email = email,
+                pwd = pwd,
                 nom = nom
             };
-
-            _context.Utilisateur.Add(query);
-            await _context.SaveChangesAsync();
-
-            var create = new CreateUtilisateurDto
+            var respond =  await _utilisateurRepository.CreateUtilisateurAsync(query);
+           
+            if(!respond.IsSuccess)
             {
-                login = query.Login,
-                id = query.Id,
-
-            };
-            return Ok(create);
+                if(respond.ErrorCode == "EmailAlreadyExists")
+                {
+                    return BadRequest("Email already exist chose another one");
+                }
+            }
+            
+            return Ok(respond.Data);
         }
 
         [HttpPut("update")]
         public async Task<IActionResult> UpdateUtilisateur(UpdateUtilisateur request)
         {
             var user = _currentUserService.GetCurrentUser(User);
-            if (!user.Success)
+            if (!user.IsSuccess)
             {
-                return Unauthorized(user.ErrorMessage);
+                return Unauthorized(user.ErrorCode);
             }
-            var idUtilisateur = user.UserId;
+            var idUtilisateur = user.Data.UserId;
 
-            var login = request.login;
+            var login = request.email;
             var pwd = request.pwd;
-            var nom = request.nom;
+            var nom = request.;
 
             if (string.IsNullOrWhiteSpace(login) || string.IsNullOrWhiteSpace(pwd) || string.IsNullOrWhiteSpace(nom))
             {
@@ -91,7 +98,7 @@ namespace PFMPManager.Api.Controllers
             }
             var pwdHash = PasswordHelper.HashPassword(request.pwd!);
 
-            var query = await _context.Utilisateur.AsNoTracking().FirstOrDefaultAsync(u=> u.Id == idUtilisateur);
+            var query = await _context.Utilisateur.FirstOrDefaultAsync(u=> u.Id == idUtilisateur);
             if(query == null)
             {
                 return BadRequest();

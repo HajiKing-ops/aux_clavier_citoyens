@@ -16,6 +16,10 @@ namespace Aux_Claviers_Citoyens.Api.Models
         [MaxLength(200)]
         public string? email { get; set; }
 
+        [Column("nom")]
+        [MaxLength(60)]
+        public string? nom { get; set; }
+
         [Column("Pwd")]
         [MaxLength(256)]
         public string? Pwd { get; set; }

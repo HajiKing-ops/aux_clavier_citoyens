@@ -1,33 +1,35 @@
 ﻿using System.Security.Claims;
-using Aux_Claviers_Citoyens.Api.Services.Results;
+using Aux_Claviers_Citoyens.Api.Results;
+using Aux_Claviers_Citoyens.Api.Interface;
+using Aux_Claviers_Citoyens.Api.DTOs;
 namespace Aux_Claviers_Citoyens.Api.Services
 {
     // Extracts the connected user's information from JWT claims
     public class CurrentUserService : ICurrentUserService
     {
-        public CurrentUserResult GetCurrentUser(ClaimsPrincipal user)
+        public ServiceResult<CurrentUSerInfo> GetCurrentUser(ClaimsPrincipal user)
         {
 
-            var result = new CurrentUserResult();
+            var result = new ServiceResult<CurrentUSerInfo>();
             // Extract the user ID from the JWT claims
             if (!TryGetCurrentUserId(out int currentUserId, user))
             {
-                result.Success = false;
-                result.ErrorMessage = "Token invalide : identifiant utilisateur manquant";
+                result.IsSuccess = false;
+                result.ErrorCode = "Token invalide : identifiant utilisateur manquant";
                 return result;
             }
             // Extract the user role from the JWT claims
             var role = TryGetCurrentUserRole(user);
             if (role == null || string.IsNullOrWhiteSpace(role))
             {
-                result.Success = false;
-                result.ErrorMessage = "Token invalide : role utilisateur manquant";
+                result.IsSuccess = false;
+                result.ErrorCode = "Token invalide : role utilisateur manquant";
                 return result;
             }
             // build the current user result
-            result.Success = true;
-            result.Role = role;
-            result.UserId = currentUserId;
+            result.IsSuccess = true;
+            result.Data.Role = role;
+            result.Data.UserId = currentUserId;
             return result;
         }
 
