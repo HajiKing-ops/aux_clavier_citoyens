@@ -3,6 +3,7 @@ using Aux_Claviers_Citoyens.Api.Interface;
 using Aux_Claviers_Citoyens.Api.Results;
 using Aux_Claviers_Citoyens.Api.Helpers;
 using Aux_Claviers_Citoyens.Api.Models;
+using System.ComponentModel.DataAnnotations;
 namespace Aux_Claviers_Citoyens.Api.Services
 {
   public class UtilisateurService : IUtilisateurService
@@ -51,8 +52,17 @@ namespace Aux_Claviers_Citoyens.Api.Services
                 ErrorCode = null,
             };
         }
+        
         public async Task<ServiceResult<UtilisateurResponseDto>> UpdateUtilisateurAsync(UpdateUtilisateurDto request, int idUtilisateur)
         {
+            if(request == null || (string.IsNullOrWhiteSpace(request.email)&&string.IsNullOrWhiteSpace(request.nom)&& string.IsNullOrWhiteSpace(request.pwd)))
+            {
+                return new ServiceResult<UtilisateurResponseDto>
+                {
+                    IsSuccess = false,
+                    ErrorCode ="InvalidInput"
+                };
+            }
             var utilisateurExits = await _utilisateurRepository.CheckUtilisateurAsyncByID(idUtilisateur);
             if(utilisateurExits == null)
             {
@@ -63,28 +73,30 @@ namespace Aux_Claviers_Citoyens.Api.Services
                     ErrorCode = "UserNotFound"
                 };
             }
-            if(!string.IsNullOrWhiteSpace(request.email))
-            {
-                utilisateurExits.email = request.email.Trim();
-                var emailExist =  await _utilisateurRepository.CheckUtilisateurAsync(request.email!);       
-                if(emailExist)
-                   {
-                        return new ServiceResult<UtilisateurResponseDto>
-                            {
-                                IsSuccess = false,
-                                Data = null,
-                                ErrorCode = "EmailAlreadyExists"
-                            };
-                    }
+            
 
-            }
-            if(!string.IsNullOrWhiteSpace(request.nom))
+            
+            if(!string.IsNullOrWhiteSpace(request.email) 
+                && !string.Equals(request.email.Trim(),
+                utilisateurExits.email,
+                StringComparison.OrdinalIgnoreCase))
             {
-                utilisateurExits.nom = request.nom.Trim();
+                var email = request.email.Trim();    
+                var emailExist =  await _utilisateurRepository.CheckUtilisateurAsync(email);       
+                if(emailExist)
+                {
+                    return new ServiceResult<UtilisateurResponseDto>
+                    {
+                        IsSuccess = false,
+                        Data = null,
+                        ErrorCode = "EmailAlreadyExists"
+                    };
+                }
             }
-            if(!string.IsNullOrWhiteSpace(request.pwd))
+            
+            if(request.pwd != null)
             {
-                if (request.pwd.Length < 8 || request.pwd.Length > 48)
+                if (string.IsNullOrWhiteSpace(request.pwd) || request.pwd.Length < 8 || request.pwd.Length > 48)
                 {
                     return new ServiceResult<UtilisateurResponseDto>
                     {
@@ -92,9 +104,22 @@ namespace Aux_Claviers_Citoyens.Api.Services
                         ErrorCode = "InvalidPassword"  
                     };
                 }
-                utilisateurExits.Pwd = PasswordHelper.HashPassword(request.pwd!);
             }
 
+            if(!string.IsNullOrWhiteSpace(request.email))
+            {
+                utilisateurExits.email = request.email.Trim();
+            }
+            
+            if(!string.IsNullOrWhiteSpace(request.nom))
+            {
+                utilisateurExits.nom = request.nom.Trim();
+            }
+            if(request.pwd != null)
+            {
+                utilisateurExits.Pwd = PasswordHelper.HashPassword(request.pwd);
+            }
+            
             var updatedUtilisateur = await _utilisateurRepository.UpdateUtilisateurAsync(utilisateurExits);
             var respond = new UtilisateurResponseDto
             {
@@ -110,6 +135,41 @@ namespace Aux_Claviers_Citoyens.Api.Services
             };
 
 
+        }
+
+        public async Task<ServiceResult<UtilisateurResponseDto>> GetUtilisateurByIdAsync(int id)
+        {
+            if(id <= 0)
+            {
+                return new ServiceResult<UtilisateurResponseDto>
+                {
+                    IsSuccess = false,
+                    ErrorCode = "invalidId"
+                };
+            }
+            var utilisateur = await  _utilisateurRepository.CheckUtilisateurAsyncByID(id);
+            if(utilisateur == null)
+            {
+                return new ServiceResult<UtilisateurResponseDto>
+                {
+                    IsSuccess = false,
+                    ErrorCode  = "UserNotFound"
+                };
+            }
+            var query = new UtilisateurResponseDto
+            {
+                id = utilisateur.Id,
+                nom = utilisateur.nom,
+                email = utilisateur.email                
+            };
+
+            return new ServiceResult<UtilisateurResponseDto>
+            {
+                IsSuccess = true,
+                Data = query,
+                ErrorCode = null,
+
+            };
         }
 
         

@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Owin.Security.Provider;
 
 
-namespace PFMPManager.Api.Controllers
+namespace Aux_Claviers_Citoyens.Api.Controllers
 {
     [ApiController] // Enables model validation and smart binding 
 
@@ -30,7 +30,7 @@ namespace PFMPManager.Api.Controllers
 
         }
 
-        //[Authorize(Roles = "Administrateur")]
+        [Authorize(Roles = "Administrateur")]
         [HttpPost]
         public async Task<IActionResult> CreateUtilisateur(CreateUtilisateurDto request)
         {
@@ -70,7 +70,7 @@ namespace PFMPManager.Api.Controllers
             
             return StatusCode(201,respond.Data);
         }
-
+        [Authorize]
         [HttpPut("update")]
         public async Task<IActionResult> UpdateUtilisateur(UpdateUtilisateurDto request)
         {
@@ -79,7 +79,6 @@ namespace PFMPManager.Api.Controllers
             {
                 return Unauthorized(user.ErrorCode);
             }
-
             var idUtilisateur = user.Data!.UserId;
             var email = request.email;
             var pwd = request.pwd;
@@ -101,10 +100,62 @@ namespace PFMPManager.Api.Controllers
                 {
                     return Conflict("Email already exists try another one");
                 }
+                if(query.ErrorCode == "InvalidInput")
+                {
+                    return BadRequest("At least one field must be provided");    
+                }
                 return BadRequest();
             }
             return Ok(query.Data);
         }
+        
+        [Authorize]
+        [HttpGet("me")]
+        public  async Task<IActionResult> CurrentUtilisateur()
+        {
+            var user = _currentUserService.GetCurrentUser(User);
+            if (!user.IsSuccess)
+            {
+                return Unauthorized(user.ErrorCode);
+            }
+            var idUtilisateur = user.Data!.UserId;
+
+            var utilisateur = await _utilisateurService.GetUtilisateurByIdAsync(idUtilisateur);
+            if(utilisateur.ErrorCode == "invalidId")
+            {
+                return  BadRequest("invald Id");
+            }
+            if(utilisateur.ErrorCode == "UserNotFound")
+            {
+                return NotFound("user not found");
+            }
+            return Ok(utilisateur.Data);
+
+        }
+
+        [Authorize]
+        [HttpGet("{id}")]
+
+        public async Task<IActionResult> FindUtilisateurById(int id)
+        {
+
+            var utilisateur = await _utilisateurService.GetUtilisateurByIdAsync(id);
+            if(utilisateur.ErrorCode == "invalidId")
+            {
+                return  BadRequest("invald Id");
+            }
+            if(utilisateur.ErrorCode == "UserNotFound")
+            {
+                return NotFound("user not found");
+            }
+            return Ok(utilisateur.Data);
+        }
+
+
+
+
+
+
 
         private bool ValidationField(string nom, string pwd, string email)
         {
