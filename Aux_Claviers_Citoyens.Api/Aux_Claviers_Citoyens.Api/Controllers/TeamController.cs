@@ -1,7 +1,7 @@
 ﻿using Aux_Claviers_Citoyens.Api.Data;
 using Aux_Claviers_Citoyens.Api.DTOs;
 using Aux_Claviers_Citoyens.Api.Helpers;
-using Aux_Claviers_Citoyens.Api.Models;
+using Aux_Claviers_Citoyens.Api.Interface;
 using Aux_Claviers_Citoyens.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -21,7 +21,5 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             _context = context;
             _currentUserService = currentUserService;
         }
-
-        [Http]
     }
 }
