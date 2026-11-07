@@ -26,7 +26,7 @@ public class RoleService : IRoleService
         switch (utilisateur.role)
         {
             case "Admin":
-                return "Admin";
+                return "Administrateur";
             case "Joueur":
                 return "Joueur";
             case "Visiteur":

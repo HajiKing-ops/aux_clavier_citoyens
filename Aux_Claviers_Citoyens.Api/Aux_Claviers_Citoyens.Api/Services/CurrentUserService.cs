@@ -27,9 +27,13 @@ namespace Aux_Claviers_Citoyens.Api.Services
                 return result;
             }
             // build the current user result
+            result.Data = new CurrentUSerInfo
+            {
+                Role = role,
+                UserId = currentUserId
+            };
             result.IsSuccess = true;
-            result.Data.Role = role;
-            result.Data.UserId = currentUserId;
+            
             return result;
         }
 
