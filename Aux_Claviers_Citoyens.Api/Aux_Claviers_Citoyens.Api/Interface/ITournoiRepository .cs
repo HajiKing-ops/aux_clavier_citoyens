@@ -1,10 +1,15 @@
 using Aux_Claviers_Citoyens.Api.Repository;
+using Aux_Claviers_Citoyens.Api.DTOs;
+using Aux_Claviers_Citoyens.Api.Results;
 using Aux_Claviers_Citoyens.Api.Models;
 namespace Aux_Claviers_Citoyens.Api.Interface
 {
     public interface ITournoiRepository
     {
-        Task<List<Tournoi>> GetAllTournoisAsync();
-
+        Task<List<TournoiAvecJeu>> GetAllTournoisAsync();
+        Task<Tournoi> CreateTournoiAsync (Tournoi request);
+        Task<Jeu?> GetJeuByIdAsync(string idJeu);
+        Task<TournoiAvecJeu?> GetTournoiByIdAsync(string idTournoi);
+        
     }
 }
