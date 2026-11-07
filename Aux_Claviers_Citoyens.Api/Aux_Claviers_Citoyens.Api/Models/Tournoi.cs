@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
-
+using Aux_Claviers_Citoyens.Api.Enums;
 namespace Aux_Claviers_Citoyens.Api.Models
 {
     [Table("tournoi")]
@@ -16,7 +16,7 @@ namespace Aux_Claviers_Citoyens.Api.Models
         public string? nom_tournoi { get; set; }
 
         [Column("status_tournoi")]
-        public int status_tournoi { get; set; }
+        public StatutTournoi status_tournoi { get; set; }
 
         [Column("date_debut")]
         public DateTime? date_debut { get; set; }
@@ -27,6 +27,12 @@ namespace Aux_Claviers_Citoyens.Api.Models
         [Column("Id_jeu")]
         [MaxLength(36)]
         public string? Id_jeu { get; set; }
+
+        [Column("nombre_equipes_max")]
+        public int nombre_equipes_max { get; set; }
+
+
+        
 
 
     }
