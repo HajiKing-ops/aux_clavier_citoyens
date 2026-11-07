@@ -1,6 +1,5 @@
 using Aux_Claviers_Citoyens.Api.Data;
 using Aux_Claviers_Citoyens.Api.Services;
-using Aux_Claviers_Citoyens.Api.Services;
 using Aux_Claviers_Citoyens.Api.Repository;
 using Aux_Claviers_Citoyens.Api.Interface;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -27,6 +26,8 @@ builder.Services.AddScoped<IRoleService, RoleService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<IUtilisateurService,UtilisateurService>();
 builder.Services.AddScoped<IUtilisateurRepository, UtilisateurRepository>();
+builder.Services.AddScoped<ITournoiService, TournoiService>();
+builder.Services.AddScoped<ITournoiRepository, TournoiRepository>();
 
 // CORS policy - allows the Flutter web client to send requests with cookies
 builder.Services.AddCors(options =>
