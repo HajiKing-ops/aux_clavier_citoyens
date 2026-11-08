@@ -8,5 +8,7 @@ namespace Aux_Claviers_Citoyens.Api.Interface
         Task<ServiceResult<List<TournoiResponseDto>>> GetAllTournoisAsync();
         Task<ServiceResult<TournoiResponseDto>> CreateTournoiAsync(CreateTournoiDto request);
         Task<ServiceResult<TournoiResponseDto>> GetTournoiByIdAsync(string idTournoi);
-    }   
+        Task<ServiceResult<TournoiResponseDto>> UpdateTournoiAsync(string idTournoi, UpdateTournoiDto request);
+        Task<ServiceResult<string>> DeleteTournoiAsync(string idTournoi);
+    }
 }

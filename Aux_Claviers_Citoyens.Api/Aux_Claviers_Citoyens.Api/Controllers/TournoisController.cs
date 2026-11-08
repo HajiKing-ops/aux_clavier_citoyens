@@ -1,14 +1,8 @@
 ﻿
 using Microsoft.AspNetCore.Mvc;
 using Aux_Claviers_Citoyens.Api.DTOs;
-using Aux_Claviers_Citoyens.Api.Helpers;
 using Aux_Claviers_Citoyens.Api.Interface;
-using Microsoft.EntityFrameworkCore;
-using System.IdentityModel.Tokens.Jwt;
-using Aux_Claviers_Citoyens.Api.Services;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Aux_Claviers_Citoyens.Api.Results;
 
 namespace Aux_Claviers_Citoyens.Api.Controllers
 {
@@ -70,27 +64,103 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             );
 
         }
-        // Retrieves a tournament by its identifier.
-        // This endpoint is publicly accessible.
-        [HttpGet("{idTournoi}")]
-        public async Task<IActionResult> GetTournoiById(string idTournoi)
+        
+        // Updates selected tournament properties for an administrator.
+        [Authorize(Roles = "Administrateur")]
+        [HttpPatch("{idTournoi}")]
+        public async Task<IActionResult> UpdateTournoi(string idTournoi,[FromBody] UpdateTournoiDto request)
         {
-            var tournoi =await _tournoiService.GetTournoiByIdAsync(idTournoi);
+            var tournoi =await _tournoiService.UpdateTournoiAsync(idTournoi,request);
             if (!tournoi.IsSuccess)
             {
+                if(tournoi.ErrorCode == "InvalidTournamentId")
+                {
+                    return BadRequest("InvalidTournamentId");
+                }
+                if(tournoi.ErrorCode == "NoFieldsToUpdate")
+                {
+                    return BadRequest("NoFieldsToUpdate");
+                }
                 if(tournoi.ErrorCode == "TournoiNotFound")
                 {
-                    return NotFound("Tournament not found");
+                    return NotFound("TournoiNotFound");
                 }
-                if(tournoi.ErrorCode == "EmptyIdTournoi")
+                if(tournoi.ErrorCode == "TournamentNameTooLong")
                 {
-                    return NotFound("Invalid tournament ID");
+                    return BadRequest("TournamentNameTooLong");
                 }
-                return StatusCode(500, "Unexpected error while retrieving tournament");
+                if(tournoi.ErrorCode == "InvalidTournamentName")
+                {
+                    return BadRequest("InvalidTournamentName");
+                }
+                if(tournoi.ErrorCode == "InvalidGameId")
+                {
+                    return BadRequest("InvalidGameId");
+                }
+                if(tournoi.ErrorCode == "GameNotFound")
+                {
+                    return NotFound("GameNotFound");
+                }
+                if(tournoi.ErrorCode == "GameNameNotFound")
+                {
+                    return StatusCode(500, "GameNameNotFound");
+                }
+                if(tournoi.ErrorCode == "InvalidTournamentStatus")
+                {
+                    return BadRequest("InvalidTournamentStatus");
+                }
+                if(tournoi.ErrorCode == "InvalidStatusTransition")
+                {
+                    return Conflict("InvalidStatusTransition");
+                }
+
+                return StatusCode(500, "Unexpected error while updating tournament");
             }
             return Ok(tournoi.Data);
         }
+        // Retrieves one tournament by its ID.
+        // Public endpoint: authentication is not required.
+        [HttpGet("{idTournoi}")]
+        public async Task<IActionResult> GetTournoiById(string idTournoi)
+        {
+            var result = await _tournoiService.GetTournoiByIdAsync(idTournoi);
 
-        
+            if (!result.IsSuccess)
+            {
+                if (result.ErrorCode == "InvalidTournamentId")
+                {
+                    return BadRequest("InvalidTournamentId");
+                }
+
+                if (result.ErrorCode == "TournoiNotFound")
+                {
+                    return NotFound("TournoiNotFound");
+                }
+
+                return StatusCode(500, "Unexpected error while retrieving tournament");
+            }
+
+            return Ok(result.Data);
+        }
+
+        [Authorize(Roles = "Administrateur")]
+        [HttpDelete("{idTournoi}")]
+        public async Task<IActionResult> DeleteTournoi( string idTournoi)
+        {
+            var deleted =await _tournoiService.DeleteTournoiAsync(idTournoi);
+            if(!deleted.IsSuccess)
+            {
+                if(deleted.ErrorCode == "InvalidTournamentId")
+                {
+                    return BadRequest("InvalidTournamentId");
+                }
+                if(deleted.ErrorCode == "TournoiNotFound")
+                {
+                    return NotFound("TournoiNotFound");
+                }
+                return StatusCode(500, "Unexpected error while deleting tournament");
+            }
+            return Ok(deleted.Data);
+        }
     }
 }

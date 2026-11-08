@@ -10,6 +10,8 @@ namespace Aux_Claviers_Citoyens.Api.Interface
         Task<Tournoi> CreateTournoiAsync (Tournoi request);
         Task<Jeu?> GetJeuByIdAsync(string idJeu);
         Task<TournoiAvecJeu?> GetTournoiByIdAsync(string idTournoi);
-        
+        Task<Tournoi?> GetTournoiEntityByIdAsync(string idTournoi);
+        Task SaveChangesAsync();
+        Task DeleteTournoiAsync(string idTournoi);
     }
 }

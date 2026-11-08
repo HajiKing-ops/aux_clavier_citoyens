@@ -3,6 +3,7 @@ using Aux_Claviers_Citoyens.Api.DTOs;
 using Aux_Claviers_Citoyens.Api.Enums;
 using Aux_Claviers_Citoyens.Api.Results;
 using Aux_Claviers_Citoyens.Api.Models;
+using Microsoft.AspNetCore.OutputCaching;
 namespace Aux_Claviers_Citoyens.Api.Services
 {
     // Handles tournament business rules and converts tournament data
@@ -144,7 +145,7 @@ namespace Aux_Claviers_Citoyens.Api.Services
                 {
                     IsSuccess = false,
                     Data = null,
-                    ErrorCode = "EmptyIdTournoi"
+                    ErrorCode = "InvalidTournamentId"
                 };
             }
             var tournoi = await _tournoiRepository.GetTournoiByIdAsync(idTournoi);
@@ -165,6 +166,197 @@ namespace Aux_Claviers_Citoyens.Api.Services
                 ErrorCode = null
             };
         }
+        // Validates and applies partial tournament updates.    
+        // Enforces allowed status transitions and records lifecycle dates.
+        public async Task<ServiceResult<TournoiResponseDto>> UpdateTournoiAsync(string idTournoi, UpdateTournoiDto request)
+        {
+            if(!Guid.TryParse(idTournoi, out _))
+            {
+                return new ServiceResult<TournoiResponseDto>
+                {
+                    IsSuccess = false,
+                    Data = null,
+                    ErrorCode = "InvalidTournamentId"
+                };
+            }
+            if(request.nom_tournoi == null && request.Id_jeu == null && !request.status_tournoi.HasValue)
+            {
+                return new ServiceResult<TournoiResponseDto>
+                {
+                  IsSuccess = false,
+                  Data = null,
+                  ErrorCode = "NoFieldsToUpdate"  
+                };
+            }
+            var tournoi = await _tournoiRepository.GetTournoiEntityByIdAsync(idTournoi);
+            if(tournoi == null)
+            {
+                return new ServiceResult<TournoiResponseDto>
+                {
+                    IsSuccess = false,
+                    Data = null,
+                    ErrorCode = "TournoiNotFound"
+                };
+            }
+            if (request.nom_tournoi != null )
+            {
+                if(request.nom_tournoi.Length > 50)
+                    {
+                        return new ServiceResult<TournoiResponseDto>
+                        {
+                        IsSuccess = false,
+                        Data = null,
+                        ErrorCode = "TournamentNameTooLong"
+                        };
+                    }
+                if(string.IsNullOrWhiteSpace(request.nom_tournoi))
+                    {
+                        return new ServiceResult<TournoiResponseDto>
+                        {
+                        IsSuccess = false,
+                        Data = null,
+                        ErrorCode = "InvalidTournamentName"
+                        };
+                    }
+
+            }
+            
+            var idJeu = request.Id_jeu ?? tournoi.Id_jeu;
+            if (string.IsNullOrWhiteSpace(idJeu))
+            {
+                return new ServiceResult<TournoiResponseDto>
+                {
+                    IsSuccess = false,
+                    ErrorCode = "InvalidGameId"
+                };
+            }
+            // Retrieve the game to validate it and obtain its title.
+            var jeu = await _tournoiRepository.GetJeuByIdAsync(idJeu);
+            if (jeu == null)
+            {
+                return new ServiceResult<TournoiResponseDto>
+                {
+                    IsSuccess = false,
+                    ErrorCode = "GameNotFound"
+                };
+            } 
+            if (string.IsNullOrWhiteSpace(jeu.titre_jeu))
+            {
+                return new ServiceResult<TournoiResponseDto>
+                {
+                    IsSuccess = false,
+                    ErrorCode = "GameNameNotFound"
+                };
+            } 
+        
+            if (request.status_tournoi.HasValue)
+            {
+                var nouveauStatut = request.status_tournoi.Value;
+                var statutActuel = tournoi.status_tournoi;
+                 // Reject undefined enum values such as 99
+                if (!Enum.IsDefined(nouveauStatut))
+                {
+                    return new ServiceResult<TournoiResponseDto>
+                    {
+                        IsSuccess = false,
+                        ErrorCode = "InvalidTournamentStatus"  
+                    };
+                }
+                // Allow the same status or a forward transition.
+                bool  transitionAutorisee = nouveauStatut == statutActuel ||
+                                        (statutActuel == StatutTournoi.Planifie &&
+                                        nouveauStatut == StatutTournoi.EnCours) ||
+                                        (statutActuel == StatutTournoi.EnCours &&
+                                        nouveauStatut == StatutTournoi.Termine);
+                 if (!transitionAutorisee)
+                {
+                    return new ServiceResult<TournoiResponseDto>
+                    {
+                        IsSuccess = false,
+                        ErrorCode = "InvalidStatusTransition"
+                    };
+                }   
+            }
+            if (request.nom_tournoi != null)
+            {
+                tournoi.nom_tournoi = request.nom_tournoi;
+            }
+
+            if (request.Id_jeu != null)
+            {
+                tournoi.Id_jeu = request.Id_jeu;
+            }
+            
+            // Update the tournament lifecycle after validating the transition.
+            if(request.status_tournoi.HasValue)
+            {
+                var nouveauStatut = request.status_tournoi.Value;
+                if(nouveauStatut != tournoi.status_tournoi)
+                {
+                    if(nouveauStatut == StatutTournoi.EnCours)
+                    {
+                        tournoi.date_debut = DateTime.UtcNow;
+                    }
+                    else if(nouveauStatut == StatutTournoi.Termine)
+                    {
+                        tournoi.date_fin = DateTime.UtcNow;
+                    }
+                    tournoi.status_tournoi = nouveauStatut;
+                    
+                }
+            }
+            // Persist all validated changes in one database operation.
+            await _tournoiRepository.SaveChangesAsync();
+            var  dtoResponse = new TournoiResponseDto
+            {
+              Id_jeu = tournoi.Id_jeu,
+              Id_tournoi = tournoi.Id_tournoi,
+              nom_tournoi = tournoi.nom_tournoi,
+              titre_jeu = jeu.titre_jeu,
+              status_tournoi = tournoi.status_tournoi,
+              date_debut = tournoi.date_debut,
+              date_fin = tournoi.date_fin,
+              nombre_equipes_max = tournoi.nombre_equipes_max
+
+            };
+            return new ServiceResult<TournoiResponseDto>
+            {
+                IsSuccess  = true,
+                Data = dtoResponse,
+                ErrorCode = null
+            };
+        }
+
+        public async Task<ServiceResult<string>> DeleteTournoiAsync(string idTournoi)
+        {
+            if(!Guid.TryParse(idTournoi, out _))
+            {
+                return new ServiceResult<string>
+                {
+                    IsSuccess = false,
+                    Data = null,
+                    ErrorCode = "InvalidTournamentId"
+                };
+            }
+            var tournoi = await _tournoiRepository.GetTournoiEntityByIdAsync(idTournoi);
+            if(tournoi == null)
+            {
+                return new ServiceResult<string>
+                {
+                  IsSuccess = false,
+                  Data = null,
+                  ErrorCode = "TournoiNotFound"
+                };
+            }
+           await _tournoiRepository.DeleteTournoiAsync(idTournoi);
+          return new ServiceResult<string>
+          {
+              IsSuccess = true,
+              Data = "Tournament deleted successfully",
+              ErrorCode = null
+          };
+        }
+
         private static TournoiResponseDto ToResponseDto(TournoiAvecJeu tournoi)
         {
             return new TournoiResponseDto
