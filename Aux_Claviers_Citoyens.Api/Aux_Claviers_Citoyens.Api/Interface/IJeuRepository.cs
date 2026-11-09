@@ -1,0 +1,13 @@
+using Aux_Claviers_Citoyens.Api.Models;
+using Aux_Claviers_Citoyens.Api.Results;
+
+namespace Aux_Claviers_Citoyens.Api.Interface
+{
+    public interface IJeuRepository
+    {
+        Task<List<Jeu>> GetAllJeuxAsync();
+        Task<Jeu?> GetJeuByIdAsync(string idJeu);
+    }
+}
+
+
