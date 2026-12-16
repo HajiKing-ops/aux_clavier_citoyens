@@ -1,4 +1,4 @@
-namespace Aux_Claviers_Citoyens.Api.Data
+namespace Aux_Claviers_Citoyens.Api.DTOs
 {
     public class UpdateJeuDto
     {

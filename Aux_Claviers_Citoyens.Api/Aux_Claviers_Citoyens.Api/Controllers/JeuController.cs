@@ -1,4 +1,7 @@
+using System.Globalization;
+using Aux_Claviers_Citoyens.Api.DTOs;
 using Aux_Claviers_Citoyens.Api.Interface;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Aux_Claviers_Citoyens.Api.Controllers
@@ -17,13 +20,6 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
         public async Task<IActionResult> GetAllJeuxAsync()
         {
             var listJeu = await _jeuService.GetAllJeuxAsync();
-            if(!listJeu.IsSuccess)
-            {
-                if(listJeu.ErrorCode == "NoGame")
-                {
-                    return NotFound("There is no game");
-                }
-            }
             return Ok(listJeu.Data);
         }
 
@@ -41,9 +37,35 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
                 {
                     return NotFound("There is no game");
                 }
+                return StatusCode(500,"Unexpected error while retrieving game");
             }
             return Ok(jeu.Data);
-
+        }
+        [Authorize(Roles = "Administrateur")]
+        [HttpPost]
+        public async Task<IActionResult> CreateJeuAsync(CreateJeuDto request)
+        {
+            var jeuCree = await _jeuService.CreateJeuAsync(request);
+            if (!jeuCree.IsSuccess)
+            {
+                if(jeuCree.ErrorCode == "titreEmpty")
+                {
+                    return BadRequest("titre est vide");
+                }
+                if(jeuCree.ErrorCode == "imageEmpty")
+                {
+                    return BadRequest("img est vide");
+                }
+                if(jeuCree.ErrorCode == "GameExists")
+                {
+                    return BadRequest("jeu deja exists");
+                }
+                return StatusCode(500, "Unexpected error while retrieving tournament");
+            }
+            return Created(
+                $"/api/tournois/{jeuCree.Data!.Id_jeu}",
+                jeuCree.Data
+            );
         }
     }
 }

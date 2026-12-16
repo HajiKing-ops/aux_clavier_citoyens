@@ -1,6 +1,7 @@
 using Aux_Claviers_Citoyens.Api.DTOs;
 using Aux_Claviers_Citoyens.Api.Interface;
 using Aux_Claviers_Citoyens.Api.Models;
+using Aux_Claviers_Citoyens.Api.Repository;
 using Aux_Claviers_Citoyens.Api.Results;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.Query.Internal;
@@ -19,15 +20,6 @@ namespace Aux_Claviers_Citoyens.Api.Services
         public async Task<ServiceResult<List<JeuResponseDto>>> GetAllJeuxAsync()
         {
             var listJeu = await _jeuRepository.GetAllJeuxAsync();
-            if(listJeu == null)
-            {
-                return new ServiceResult<List<JeuResponseDto>>
-                {
-                  IsSuccess= false,
-                  Data = null,
-                  ErrorCode ="NoGame"  
-                };
-            }
             var listJeuDto = new List<JeuResponseDto>();
             foreach(var jeu in listJeu)
             {
@@ -78,6 +70,76 @@ namespace Aux_Claviers_Citoyens.Api.Services
                 IsSuccess = true,
                 Data = jeudto,
                 ErrorCode = null
+            };
+        }
+        public async Task<ServiceResult<JeuResponseDto>> CreateJeuAsync(CreateJeuDto request)
+        {
+            if (string.IsNullOrWhiteSpace(request.titre_jeu))
+            {
+                return new ServiceResult<JeuResponseDto>
+                {
+                    ErrorCode = "titreEmpty",
+                    Data = null,
+                    IsSuccess = false
+                };
+            }
+            if(request.titre_jeu.Count() <= 50)
+            {
+                return new ServiceResult<JeuResponseDto>
+                    {
+                        ErrorCode = "MaxTitre",
+                        Data = null,
+                        IsSuccess = false
+                    };
+            }
+
+        
+            if (string.IsNullOrWhiteSpace(request.url_image_jeu))
+            {
+                return new ServiceResult<JeuResponseDto>
+                {
+                    ErrorCode = "imageEmpty",
+                    Data = null,
+                    IsSuccess = false
+                };
+            }
+
+            if(request.url_image_jeu.Count() <= 255)
+            {
+                return new ServiceResult<JeuResponseDto>
+                    {
+                        ErrorCode = "maxImage",
+                        Data = null,
+                        IsSuccess = false
+                    };
+            }
+            var jeu = new Jeu
+            {
+              titre_jeu = request.titre_jeu,
+              Id_jeu = Guid.NewGuid().ToString(),
+              url_image_jeu = request.url_image_jeu  
+            };
+            var jeuExist = await _jeuRepository.GetJeuByName(jeu.titre_jeu);
+            if (jeuExist)
+            {
+                return new ServiceResult<JeuResponseDto>
+                {
+                    ErrorCode = "GameExists",
+                    Data = null,
+                    IsSuccess = false
+                };
+            }
+            await _jeuRepository.CreateJeuAsync(jeu);
+            return new ServiceResult<JeuResponseDto>
+            {
+              IsSuccess = true,
+              Data = new JeuResponseDto
+              {
+                titre_jeu = jeu.titre_jeu,
+                url_image_jeu = jeu.url_image_jeu,
+                Id_jeu = jeu.Id_jeu
+              },
+              ErrorCode = null
             };
         }
     } 
