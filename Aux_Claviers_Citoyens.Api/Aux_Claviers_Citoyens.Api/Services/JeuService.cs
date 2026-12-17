@@ -142,5 +142,79 @@ namespace Aux_Claviers_Citoyens.Api.Services
               ErrorCode = null
             };
         }
+
+        public async Task<ServiceResult<JeuResponseDto>> UpdateJeuAsync(UpdateJeuDto request)
+        {
+            if (string.IsNullOrWhiteSpace(request.titre_jeu))
+            {
+                return new ServiceResult<JeuResponseDto>
+                {
+                    ErrorCode = "titreEmpty",
+                    Data = null,
+                    IsSuccess = false
+                };
+            }
+            if(request.titre_jeu.Count() <= 50)
+            {
+                return new ServiceResult<JeuResponseDto>
+                    {
+                        ErrorCode = "MaxTitre",
+                        Data = null,
+                        IsSuccess = false
+                    };
+            }
+
+        
+            if (string.IsNullOrWhiteSpace(request.url_image_jeu))
+            {
+                return new ServiceResult<JeuResponseDto>
+                {
+                    ErrorCode = "imageEmpty",
+                    Data = null,
+                    IsSuccess = false
+                };
+            }
+
+            if(request.url_image_jeu.Count() <= 255)
+            {
+                return new ServiceResult<JeuResponseDto>
+                    {
+                        ErrorCode = "maxImage",
+                        Data = null,
+                        IsSuccess = false
+                    };
+            }
+            var jeuExist = await _jeuRepository.GetJeuByIdAsync(request.titre_jeu);
+            if (jeuExist == null)
+            {
+                return new ServiceResult<JeuResponseDto>
+                {
+                    ErrorCode = "GameNotExists",
+                    Data = null,
+                    IsSuccess = false
+                };
+            }
+            
+            jeuExist.Id_jeu = request.Id_jeu;
+            jeuExist.titre_jeu = request.titre_jeu;
+            jeuExist.url_image_jeu = request.url_image_jeu;
+            await _jeuRepository.UpdateJeuAsync(jeuExist);
+
+            return new ServiceResult<JeuResponseDto>
+            {
+                IsSuccess = true,
+                Data  = new JeuResponseDto
+                {
+                    Id_jeu = jeuExist.Id_jeu,
+                    titre_jeu = jeuExist.titre_jeu,
+                    url_image_jeu = jeuExist.url_image_jeu
+                },
+                ErrorCode = null,
+            };
+        }
+
+        
+
+        
     } 
 }

@@ -9,6 +9,7 @@ namespace Aux_Claviers_Citoyens.Api.Interface
         Task<Jeu?> GetJeuByIdAsync(string idJeu);
         Task CreateJeuAsync(Jeu request);
         Task<bool> GetJeuByName(string nameJeu);
+        Task UpdateJeuAsync(Jeu request);
     }
 }
 

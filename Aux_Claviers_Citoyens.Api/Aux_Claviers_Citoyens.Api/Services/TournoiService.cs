@@ -123,7 +123,7 @@ namespace Aux_Claviers_Citoyens.Api.Services
               IsSuccess = true,
               Data =  new TournoiResponseDto
               {
-                  Id_jeu = tournoiCree.Id_jeu,
+                Id_jeu = tournoiCree.Id_jeu,
                 titre_jeu = jeu.titre_jeu,
                 nom_tournoi = tournoiCree.nom_tournoi,
                 nombre_equipes_max = tournoiCree.nombre_equipes_max,

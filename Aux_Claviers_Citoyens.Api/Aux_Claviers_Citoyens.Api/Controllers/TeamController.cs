@@ -13,12 +13,10 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
     [Route("api/team")]
     public class TeamController : ControllerBase
     {
-        private readonly AppDbContext _context;
         private readonly ICurrentUserService _currentUserService;
 
-        public TeamController(AppDbContext context, ICurrentUserService currentUserService)
+        public TeamController(ICurrentUserService currentUserService)
         {
-            _context = context;
             _currentUserService = currentUserService;
         }
     }

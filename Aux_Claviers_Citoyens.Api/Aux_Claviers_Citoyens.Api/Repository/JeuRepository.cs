@@ -36,6 +36,12 @@ namespace Aux_Claviers_Citoyens.Api.Repository
         {
             return await _context.Jeu.AnyAsync(j=> j.titre_jeu == nameJeu);
         }
+        public async Task UpdateJeuAsync(Jeu request)
+        {
+            await _context.SaveChangesAsync();
+
+        }
+
     
     }
 }

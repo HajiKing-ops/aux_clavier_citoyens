@@ -67,5 +67,27 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
                 jeuCree.Data
             );
         }
+
+        [Authorize(Roles = "Administrateur")]
+        [HttpPatch]
+        public async Task<IActionResult> UpdateJeuAsync(UpdateJeuDto request)
+        {
+            var jeu = await _jeuService.GetJeuByIdAsync(request.Id_jeu);
+            if(!jeu.IsSuccess)
+            {
+                if(jeu.ErrorCode == "InvalidJeuId")
+                {
+                    return BadRequest("InvalidJeuId");
+                }
+                if(jeu.ErrorCode == "GameNotExists")
+                {
+                    return NotFound("jeu n'exists pas");
+                }
+                return StatusCode(500,"Unexpected error while retrieving game");
+            }
+            
+            return Ok(jeu);
+        }
+
     }
 }
