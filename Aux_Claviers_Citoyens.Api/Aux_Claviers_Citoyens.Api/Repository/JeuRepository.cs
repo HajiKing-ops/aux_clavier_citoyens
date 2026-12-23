@@ -6,6 +6,7 @@ using Microsoft.Owin.Security;
 using Microsoft.EntityFrameworkCore;
 using MySqlConnector.Logging;
 using System.ComponentModel;
+using System.Text;
 namespace Aux_Claviers_Citoyens.Api.Repository
 {
     public class JeuRepository : IJeuRepository
@@ -40,6 +41,22 @@ namespace Aux_Claviers_Citoyens.Api.Repository
         {
             await _context.SaveChangesAsync();
 
+        }
+        public async Task<bool> GameTitleExistsForAnotherGameAsync(string IdJeu, string titre_jeu)
+        {
+            return await _context.Jeu.AnyAsync(j=> j.Id_jeu != IdJeu && j.titre_jeu == titre_jeu);
+        }
+
+        public async Task<bool> IsJeuUsedByTournoisAsync(string idJeu)
+        {
+            return  await _context.Tournoi.AnyAsync(t=> t.Id_jeu == idJeu);
+        }
+        public async Task DeleteJeuAsync(Jeu request)
+        {
+            var proposers = await _context.Proposer.Where(p=> p.Id_jeu == request.Id_jeu).ToListAsync();
+            _context.Proposer.RemoveRange(proposers);
+            _context.Jeu.Remove(request);
+            await _context.SaveChangesAsync();
         }
 
     
