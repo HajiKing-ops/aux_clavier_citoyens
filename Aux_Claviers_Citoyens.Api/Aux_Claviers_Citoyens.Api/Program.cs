@@ -30,6 +30,9 @@ builder.Services.AddScoped<ITournoiService, TournoiService>();
 builder.Services.AddScoped<ITournoiRepository, TournoiRepository>();
 builder.Services.AddScoped<IJeuRepository, JeuRepository>();
 builder.Services.AddScoped<IJeuService, JeuService>();
+builder.Services.AddScoped<IJoueurService, JoueurService>();
+builder.Services.AddScoped<	IJoueurRepository, JoueurRepository>();
+
 
 // CORS policy - allows the Flutter web client to send requests with cookies
 builder.Services.AddCors(options =>
