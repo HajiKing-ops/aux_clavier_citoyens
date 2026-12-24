@@ -45,5 +45,14 @@ namespace Aux_Claviers_Citoyens.Api.Repository
             _context.Joueurs.Add(request);
             await _context.SaveChangesAsync();
         }
+        public async Task<bool> IsJoueurUsedByEquipesAsync(int idJoueur)
+        {
+            return await _context.l_appartenance.AnyAsync(j=> j.Id_joueurs == idJoueur);
+        }
+        public async Task DeleteJoueurAsync(Joueurs request)
+        {
+            _context.Remove(request);
+            await _context.SaveChangesAsync();
+        }
     }
 }

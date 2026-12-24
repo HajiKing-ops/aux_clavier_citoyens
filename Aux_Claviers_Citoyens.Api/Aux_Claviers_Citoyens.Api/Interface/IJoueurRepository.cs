@@ -12,5 +12,7 @@ namespace Aux_Claviers_Citoyens.Api.Interface
         Task<bool> GetJoueurByPseudoAsync(string pseudo);
         Task<bool> PseudoExistsForAnotherJoueurAsync(int idJoueur, string pseudo);
         Task UpdateJoueurAsync(Joueurs request);
+        Task <bool> IsJoueurUsedByEquipesAsync(int idJoueur);
+        Task DeleteJoueurAsync(Joueurs request);
     }
 }

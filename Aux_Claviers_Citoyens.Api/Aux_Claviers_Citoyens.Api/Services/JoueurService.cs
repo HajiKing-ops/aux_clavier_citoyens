@@ -234,5 +234,41 @@ namespace Aux_Claviers_Citoyens.Api.Services
               }
             };
         }
+        public async Task<ServiceResult> DeleteJoueurAsync(int idJoueur)
+        {
+            if(idJoueur <= 0)
+            {
+                return new ServiceResult
+                {
+                  IsSuccess = false,  
+                  ErrorCode= "InvalidJoueurId"
+                };
+            }
+             var joueur = await _joueurRepository.GetJoueurByIdAsync(idJoueur);
+            if(joueur == null)
+            {
+                return new ServiceResult
+                {
+                  IsSuccess = false,
+                  ErrorCode = "JoueurNotFound" 
+                };
+            }
+            var belongsToTeam = await _joueurRepository.IsJoueurUsedByEquipesAsync(idJoueur);
+            if(belongsToTeam)
+            {
+                return new ServiceResult
+                {
+                  IsSuccess = false,
+                  ErrorCode = "JoueurBelongsToTeam" 
+                };
+            }
+            await _joueurRepository.DeleteJoueurAsync(joueur);
+            return new ServiceResult
+            {
+              IsSuccess = true,
+              ErrorCode = null  
+            };
+        }
+
     }
 }

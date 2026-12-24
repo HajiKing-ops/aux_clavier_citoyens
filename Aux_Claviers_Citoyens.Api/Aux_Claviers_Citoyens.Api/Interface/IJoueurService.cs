@@ -9,5 +9,6 @@ namespace Aux_Claviers_Citoyens.Api.Interface
         Task<ServiceResult<JoueurResponseDto>> GetJoueurByIdAsync(int IdJoueur);
         Task<ServiceResult<JoueurResponseDto>> CreateJoueurAsync(CreateJoueurDto request);
         Task<ServiceResult<JoueurResponseDto>> UpdateJoueurAsync(int idJoueur ,UpdateJoueurDto request);
+        Task <ServiceResult> DeleteJoueurAsync(int idJoueur);
     }
 }

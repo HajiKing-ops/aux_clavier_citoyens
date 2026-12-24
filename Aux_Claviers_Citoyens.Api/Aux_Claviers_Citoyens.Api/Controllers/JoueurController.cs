@@ -3,6 +3,7 @@ using Aux_Claviers_Citoyens.Api.DTOs;
 using Aux_Claviers_Citoyens.Api.Interface;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Owin.Security.Provider;
 
 namespace Aux_Claviers_Citoyens.Api.Controllers
 {
@@ -112,6 +113,29 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             return Ok(joueur.Data);
         }
 
+        [Authorize(Roles ="Administrateur")]
+        [HttpDelete("{idJoueur}")]
+        public async Task<IActionResult> DeleteJoueurAsync(int idJoueur)
+        {
+            var deleteJoueur = await _joueurService.DeleteJoueurAsync(idJoueur);
+            if(!deleteJoueur.IsSuccess)
+            {
+                if(deleteJoueur.ErrorCode == "InvalidJoueurId")
+                {
+                    return BadRequest("	L'identifiant du joueur est invalide");
+                }
+                if(deleteJoueur.ErrorCode == "JoueurNotFound")
+                {
+                    return NotFound("Le joueur demandé est introuvable");
+                }
+                if(deleteJoueur.ErrorCode == "JoueurBelongsToTeam")
+                {
+                    return Conflict("Impossible de supprimer ce joueur, car il appartient à une ou plusieurs équipes");
+                }
+                return StatusCode(500,"Une erreur inattendue est survenue lors de la suppression du joueur");
+            }
+            return NoContent();
+        }
 
     }
 
