@@ -15,5 +15,9 @@ namespace Aux_Claviers_Citoyens.Api.Interface
         Task SaveChangesAsync();
         Task<bool> IsEquipeUsedByMatchsAsync(string idEquipe);
         Task DeleteEquipeAsync(Equipe request);
+        Task<bool> IsJoueurRegisteredInTournoiAsync(string idTournoi, int idJoueurs);
+        Task AddJoueurToEquipeAsync(l_appartenance request);
+        Task<l_appartenance?> GetJoueurMembershipAsync (string idEquipe, int idJoueur);
+        Task RemoveJoueurFromEquipeAsync(l_appartenance request);
     }
 }

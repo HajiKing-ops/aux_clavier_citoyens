@@ -63,6 +63,27 @@ namespace Aux_Claviers_Citoyens.Api.Repository
                 _context.Equipe.Remove(request); 
                await SaveChangesAsync();
         }
+        public async Task<bool> IsJoueurRegisteredInTournoiAsync(string idTournoi, int idJoueurs )
+        {
+            return await (from appartenances in _context.l_appartenance
+                            join equipe in _context.Equipe
+                            on appartenances.Id_equipe equals equipe.Id_equipe
+                            where appartenances.Id_joueurs == idJoueurs && equipe.Id_tournoi == idTournoi select appartenances).AnyAsync();
+        }
+        public async Task AddJoueurToEquipeAsync(l_appartenance request)
+        {
+            _context.l_appartenance.Add(request);
+            await SaveChangesAsync();
+        }
+        public async Task<l_appartenance?> GetJoueurMembershipAsync (string idEquipe, int idJoueur)
+        {
+            return await _context.l_appartenance.FirstOrDefaultAsync(l=> l.Id_equipe == idEquipe && l.Id_joueurs == idJoueur);
+        }
+        public async Task RemoveJoueurFromEquipeAsync(l_appartenance request)
+        {
+            _context.l_appartenance.Remove(request);
+            await SaveChangesAsync();
+        }
 
     }
 }

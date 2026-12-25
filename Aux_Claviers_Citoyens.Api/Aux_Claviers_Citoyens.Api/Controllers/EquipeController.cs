@@ -191,7 +191,87 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             }
             return Ok("L'équipe a été supprimée avec succès");
         }
+        [Authorize(Roles ="Administrateur")]
+        [HttpPost("{idEquipe}/joueurs/{idJoueur}")]
 
+        public async Task<IActionResult> AddJoueurToEquipeAsync(string idTournoi, string idEquipe, int idJoueur)
+        {
+            var addJoueur = await _equipeService.AddJoueurToEquipeAsync(idTournoi, idEquipe, idJoueur);
+            if(!addJoueur.IsSuccess)
+            {
+                if(addJoueur.ErrorCode == "InvalidTournamentId")
+                {
+                    return BadRequest("L'identifiant du tournoi est invalide");
+                }
+                if(addJoueur.ErrorCode == "InvalidEquipeId")
+                {
+                    return BadRequest("L'identifiant de l'équipe est invalide");
+                }
+                if(addJoueur.ErrorCode == "InvalidJoueurId")
+                {
+                    return BadRequest("L'identifiant du joueur est invalide");
+                }
+                if(addJoueur.ErrorCode == "TournoiNotFound")
+                {
+                    return NotFound("Le tournoi demandé est introuvable");
+                }
+                if(addJoueur.ErrorCode == "EquipeNotFound")
+                {
+                    return NotFound("L'équipe demandée est introuvable dans ce tournoi");
+                }
+                if(addJoueur.ErrorCode == "JoueurNotFound")
+                {
+                    return NotFound("Le joueur demandé est introuvable");
+                }
+                if(addJoueur.ErrorCode == "JoueurAlreadyRegisteredInTournoi")
+                {
+                    return Conflict("	Ce joueur appartient déjà à une équipe dans ce tournoi");
+                }
+                return StatusCode(500, "Une erreur inattendue est survenue lors de l'ajout du joueur à l'équipe");
+            }
+            return Ok(addJoueur.Data);
+        }
+
+        [Authorize(Roles = "Administrateur")]
+        [HttpDelete("{idEquipe}/joueurs/{idJoueur}")]
+        public async Task<IActionResult> RemoveJoueurFromEquipeAsync(string idTournoi, string idEquipe, int idJoueur)
+        {
+            var removeJoueur = await _equipeService.RemoveJoueurFromEquipeAsync(idTournoi, idEquipe, idJoueur);
+            if(!removeJoueur.IsSuccess)
+            {
+                if(removeJoueur.ErrorCode == "InvalidTournamentId")
+                {
+                    return BadRequest("L'identifiant du tournoi est invalide");
+                }
+                if(removeJoueur.ErrorCode == "InvalidEquipeId")
+                {
+                    return BadRequest("L'identifiant de l'équipe est invalide");
+                }
+                if(removeJoueur.ErrorCode == "InvalidJoueurId")
+                {
+                    return BadRequest("L'identifiant du joueur est invalide");
+                }
+                if(removeJoueur.ErrorCode == "TournoiNotFound")
+                {
+                    return NotFound("Le tournoi demandé est introuvable");
+                }
+                if(removeJoueur.ErrorCode == "EquipeNotFound")
+                {
+                    return NotFound("L'équipe demandée est introuvable dans ce tournoi");
+                }
+                if(removeJoueur.ErrorCode == "JoueurNotFound")
+                {
+                    return NotFound("Le joueur demandé est introuvable");
+                }
+                if(removeJoueur.ErrorCode == "JoueurNotInEquipe")
+                {
+                    return NotFound("Ce joueur n'appartient pas à cette équipe");
+                }
+                
+                return StatusCode(500, "Une erreur inattendue est survenue lors du retrait du joueur de l'équipe");
+            }
+            return Ok(removeJoueur.Data);
+        }
     
     }
 }

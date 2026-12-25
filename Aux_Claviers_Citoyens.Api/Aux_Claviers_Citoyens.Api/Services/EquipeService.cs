@@ -11,12 +11,14 @@ namespace Aux_Claviers_Citoyens.Api.Services
     public class EquipeService : IEquipeService
     {
         private readonly IEquipeRepository _equipeRepository;
+        private readonly IJoueurRepository  _joueurRepository;
         private readonly ITournoiRepository _tournoiRepository;
 
-        public EquipeService(IEquipeRepository equipeRepository, ITournoiRepository tournoiRepository)
+        public EquipeService(IEquipeRepository equipeRepository, ITournoiRepository tournoiRepository, IJoueurRepository joueurRepository)
         {
             _equipeRepository = equipeRepository;
             _tournoiRepository = tournoiRepository;
+            _joueurRepository = joueurRepository;
         }   
 
         public async Task<ServiceResult<List<EquipeResponseDto>>> GetEquipesByTournoiAsync(string idTournoi)
@@ -101,28 +103,7 @@ namespace Aux_Claviers_Citoyens.Api.Services
                     ErrorCode = "EquipeNotFound"
                 };
             }
-            var joueurs = await _equipeRepository.GetJoueursByEquipeAsync(idEquipe);
-            var joueursResponseDto = new List<JoueurResponseDto>();
-            foreach(var joueur in joueurs)
-            {
-                var dto = new JoueurResponseDto
-                {
-                  Id_joueurs =  joueur.Id_joueurs,
-                  pseudo = joueur.pseudo,
-                  url_avatar = joueur.url_avatar
-                };
-                joueursResponseDto.Add(dto);
-            }
-
-            var equipeDetailsDto = new EquipeDetailsDto
-            {
-                Id_equipe = equipe.Id_equipe,
-                nom_equipe = equipe.nom_equipe,
-                url_image_equipe = equipe.url_image_equipe,
-                point_equipe = equipe.point_equipe,
-                Id_tournoi = equipe.Id_tournoi,
-                joueurs  = joueursResponseDto
-            };
+            var equipeDetailsDto = await BuildEquipeDetailsDtoAsync(equipe);
             return new ServiceResult<EquipeDetailsDto>
             {
               IsSuccess = true,
@@ -389,5 +370,217 @@ namespace Aux_Claviers_Citoyens.Api.Services
                     ErrorCode = null
                 }; 
         }
+
+        public async Task<ServiceResult<EquipeDetailsDto>> AddJoueurToEquipeAsync(string idTournoi, string idEquipe, int idJoueur)
+        {
+            if(!Guid.TryParse(idTournoi, out _))
+            {
+                return new ServiceResult<EquipeDetailsDto>
+                {
+                    IsSuccess = false,
+                    Data = null,
+                    ErrorCode = "InvalidTournamentId"
+                };
+            }
+            if(!Guid.TryParse(idEquipe, out _))
+            {
+                return new ServiceResult<EquipeDetailsDto>
+                {
+                    IsSuccess = false,
+                    Data = null,
+                    ErrorCode = "InvalidEquipeId"
+                };
+            }
+            if(idJoueur <= 0)
+            {
+                return new ServiceResult<EquipeDetailsDto>
+                {
+                    IsSuccess = false,
+                    Data = null,
+                    ErrorCode = "InvalidJoueurId"
+                };
+            }
+            var tournoi = await _tournoiRepository.GetTournoiEntityByIdAsync(idTournoi);
+            if(tournoi == null)
+            {
+                return new ServiceResult<EquipeDetailsDto>
+                {
+                    IsSuccess = false,
+                    Data = null,
+                    ErrorCode = "TournoiNotFound"
+                };
+            }
+            var equipe = await _equipeRepository.GetEquipeByIdAsync(idTournoi,idEquipe);
+            if(equipe == null)
+            {
+                return new ServiceResult<EquipeDetailsDto>
+                {
+                    IsSuccess = false,
+                    Data = null,
+                    ErrorCode = "EquipeNotFound"
+                };
+            }
+            var joueur = await _joueurRepository.GetJoueurByIdAsync(idJoueur);
+            if(joueur == null)
+            {
+                return new ServiceResult<EquipeDetailsDto>
+                {
+                  IsSuccess = false,
+                  Data = null,
+                  ErrorCode = "JoueurNotFound" 
+                };
+            }
+            var joueurAlreadyRegistered = await _equipeRepository.IsJoueurRegisteredInTournoiAsync(idTournoi, idJoueur);
+            if(joueurAlreadyRegistered)
+            {
+                return new ServiceResult<EquipeDetailsDto>
+                {
+                  IsSuccess = false,
+                  Data = null,
+                  ErrorCode = "JoueurAlreadyRegisteredInTournoi" 
+                };
+            }
+            var appartenances = new l_appartenance
+            {
+              Id_equipe = idEquipe,
+              Id_joueurs = idJoueur  
+            };
+            await _equipeRepository.AddJoueurToEquipeAsync(appartenances);
+            var equipeDetailsDto = await BuildEquipeDetailsDtoAsync(equipe);
+
+            return new ServiceResult<EquipeDetailsDto>
+            {
+                IsSuccess = true,
+                Data = equipeDetailsDto,
+                ErrorCode = null
+            };
+
+        }
+
+        public async Task<ServiceResult<EquipeDetailsDto>> RemoveJoueurFromEquipeAsync(string idTournoi, string idEquipe, int idJoueur)
+        {
+            if(!Guid.TryParse(idTournoi, out _))
+            {
+                return new ServiceResult<EquipeDetailsDto>
+                {
+                    IsSuccess = false,
+                    Data = null,
+                    ErrorCode = "InvalidTournamentId"
+                };
+            }
+            if(!Guid.TryParse(idEquipe, out _))
+            {
+                return new ServiceResult<EquipeDetailsDto>
+                {
+                    IsSuccess = false,
+                    Data = null,
+                    ErrorCode = "InvalidEquipeId"
+                };
+            }
+            if(idJoueur <= 0)
+            {
+                return new ServiceResult<EquipeDetailsDto>
+                {
+                    IsSuccess = false,
+                    Data = null,
+                    ErrorCode = "InvalidJoueurId"
+                };
+            }
+            var tournoi = await _tournoiRepository.GetTournoiEntityByIdAsync(idTournoi);
+            if(tournoi == null)
+            {
+                return new ServiceResult<EquipeDetailsDto>
+                {
+                    IsSuccess = false,
+                    Data = null,
+                    ErrorCode = "TournoiNotFound"
+                };
+            }
+            var equipe = await _equipeRepository.GetEquipeByIdAsync(idTournoi,idEquipe);
+            if(equipe == null)
+            {
+                return new ServiceResult<EquipeDetailsDto>
+                {
+                    IsSuccess = false,
+                    Data = null,
+                    ErrorCode = "EquipeNotFound"
+                };
+            }
+            var joueur = await _joueurRepository.GetJoueurByIdAsync(idJoueur);
+            if(joueur == null)
+            {
+                return new ServiceResult<EquipeDetailsDto>
+                {
+                  IsSuccess = false,
+                  Data = null,
+                  ErrorCode = "JoueurNotFound" 
+                };
+            }
+            var joueurMembership = await _equipeRepository.GetJoueurMembershipAsync(idEquipe, idJoueur);
+            if(joueurMembership == null)
+            {
+                return new ServiceResult<EquipeDetailsDto>
+                {
+                  IsSuccess = false,
+                  Data = null,
+                  ErrorCode = "JoueurNotInEquipe" 
+                };
+            }
+            await _equipeRepository.RemoveJoueurFromEquipeAsync(joueurMembership);
+            var equipeDetailsDto = await BuildEquipeDetailsDtoAsync(equipe);
+
+            return new ServiceResult<EquipeDetailsDto>
+            {
+                IsSuccess = true,
+                Data = equipeDetailsDto,
+                ErrorCode = null
+            };
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        private async Task<EquipeDetailsDto> BuildEquipeDetailsDtoAsync(Equipe equipe)
+        {
+            var joueurs = await _equipeRepository.GetJoueursByEquipeAsync(equipe.Id_equipe);
+            var joueursResponseDto = new List<JoueurResponseDto>();
+            foreach(var joueur in joueurs)
+            {
+                var dto = new JoueurResponseDto
+                {
+                  Id_joueurs =  joueur.Id_joueurs,
+                  pseudo = joueur.pseudo,
+                  url_avatar = joueur.url_avatar
+                };
+                joueursResponseDto.Add(dto);
+            }
+
+            var equipeDetailsDto = new EquipeDetailsDto
+            {
+                Id_equipe = equipe.Id_equipe,
+                nom_equipe = equipe.nom_equipe,
+                url_image_equipe = equipe.url_image_equipe,
+                point_equipe = equipe.point_equipe,
+                Id_tournoi = equipe.Id_tournoi,
+                joueurs  = joueursResponseDto
+            };
+            return equipeDetailsDto;
+        }
+
+        
     }
 }

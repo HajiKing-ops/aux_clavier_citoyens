@@ -11,5 +11,7 @@ namespace Aux_Claviers_Citoyens.Api.Interface
         Task<ServiceResult<EquipeResponseDto>> CreateEquipeAsync(string idTournoi, CreateEquipeDto request);
         Task<ServiceResult<EquipeResponseDto>> UpdateEquipeAsync( string idTournoi, string idEquipe, UpdateEquipeDto request);
         Task<ServiceResult> DeleteEquipeAsync(string idTournoi, string idEquipe);
+        Task<ServiceResult<EquipeDetailsDto>> AddJoueurToEquipeAsync(string idTournoi, string idEquipe, int idJoueur);
+        Task<ServiceResult<EquipeDetailsDto>> RemoveJoueurFromEquipeAsync(string idTournoi, string idEquipe, int idJoueur);
     }
 }
