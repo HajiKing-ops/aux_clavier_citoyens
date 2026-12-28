@@ -1,362 +1,346 @@
 # Aux Claviers Citoyens
 
-Aux Claviers Citoyens is a C# ASP.NET Core API for an esports tournament management application, developed in the context of a French **BTS SIO, SLAM option** educational project.
+## 1. Project overview
 
-The repository currently provides authentication and user-management code, tournament data-access scaffolding, and models for teams, players, games, rounds, matches, and events. It is a **work in progress**: tournament and team management are not operational APIs, and known defects affect some user-management flows. It should not be treated as production-ready.
+Aux Claviers Citoyens is a BTS SIO SLAM educational project built around the *Cahier des charges développement – Aux Claviers Citoyens v2.2*. The brief calls for an esports tournament application that organizers can use to manage competitors, schedule matches, and record results. This repository provides the ASP.NET Core Web API, the MariaDB schema, and a Docker Compose deployment. Spectators can browse competition data. Administrators manage the competition and record each team's score.
 
-This README describes the checked-in source. The application was not built, started, or tested during this documentation review; HTTP responses below describe code paths rather than verified runtime results.
+## 2. Features
 
-## 1. Project objectives
-
-The application aims to centralize esports tournament information: games, tournament schedules and status, participating teams and players, rounds, matches, and scores. Its current development work also covers account management and authenticated access.
-
-The implemented foundation demonstrates ASP.NET Core controllers, dependency injection, asynchronous Entity Framework Core queries, DTO mapping, password hashing, JWT claims, and a gradual separation of HTTP, business, and persistence responsibilities.
-
-**Specification availability:** the original *Cahier des charges développement – Aux Claviers Citoyens* is not present in the current repository. Consequently, its API contracts, tournament constraints, team sizes, player eligibility rules, and authentication requirements cannot be compared reliably against this implementation. The status descriptions below classify source code, not compliance with an unavailable specification.
-
-## 2. Technology stack
-
-Versions are taken from [the project file](Aux_Claviers_Citoyens.Api/Aux_Claviers_Citoyens.Api/Aux_Claviers_Citoyens.Api.csproj).
-
-| Technology | Repository evidence |
+| Module | Implemented behavior |
 | --- | --- |
-| C# / .NET | Target framework `net10.0`; nullable reference types and implicit usings enabled. No explicit C# language version or `global.json` SDK pin. |
-| ASP.NET Core Web API | `Microsoft.NET.Sdk.Web`, attribute-routed controllers, authentication/authorization middleware, built-in DI. |
-| JWT bearer authentication | `Microsoft.AspNetCore.Authentication.JwtBearer` **10.0.12**. |
-| OpenAPI | `Microsoft.AspNetCore.OpenApi` **10.0.12**; document mapping enabled only in Development. No Swagger UI configuration. |
-| Entity Framework Core / MySQL | `Pomelo.EntityFrameworkCore.MySql` **9.0.0**; EF Core is used through the provider dependency, without a separate direct EF Core package version declaration. |
-| Legacy cookie package | `Microsoft.Owin.Security.Cookies` **4.2.3** is referenced, but no OWIN cookie authentication setup is present. |
-| Cryptography | Built-in `System.Security.Cryptography`: PBKDF2-SHA256 passwords, HMAC-SHA256 JWT signing, SHA-256 refresh-token hashing. |
-| Solution format | Visual Studio-style `.slnx` solution containing one API project. |
+| Authentication and users | Log in and out, look up user profiles, update your own profile or password, and let administrators provision visitor accounts. |
+| Games | List, view, create, update, and delete game records. A tournament references one game. |
+| Tournaments | Manage tournament details, team capacity, and the planned, in-progress, and finished lifecycle. |
+| Players | Manage player profiles with a unique pseudonym and an optional avatar. Players can be reused across tournaments. |
+| Teams and memberships | Register and rename tournament teams, add or remove players, and view team rosters. |
+| Rounds | List and inspect rounds, create rounds in a batch, and delete empty rounds. |
+| Matches and scores | List and inspect matches, create single or multiple matches within a round, delete matches, and record a score for each participating team. |
 
-The MySQL server version is not pinned: `ServerVersion.AutoDetect(connectionString)` determines it from the configured server. Package restore, dependency compatibility, and build success have not been verified by this review.
+## 3. Technology stack
 
-## 3. Application architecture
+| Technology | Version or configuration |
+| --- | --- |
+| C# and ASP.NET Core Web API | `net10.0`, with nullable reference types and implicit usings enabled. The Docker build uses SDK `10.0.402` and ASP.NET Core Runtime `10.0.12`. |
+| EF Core and MariaDB access | EF Core `9.0.0` and MySqlConnector `2.4.0` in the resolved build, through `Pomelo.EntityFrameworkCore.MySql` `9.0.0`. |
+| Authentication and OpenAPI | `Microsoft.AspNetCore.Authentication.JwtBearer` and `Microsoft.AspNetCore.OpenApi`, both `10.0.12`. The project still references the legacy `Microsoft.Owin.Security.Cookies` `4.2.3` package. |
+| Database | Official MariaDB `11.4` image pinned by digest. Integration tests used `11.4.13` with InnoDB and `utf8mb4_general_ci`. |
+| Deployment | Docker Compose with a multi-stage Linux API image. Python 3 and its standard library are used for first-administrator provisioning. |
 
-The application is **partially layered**, rather than uniformly following a controller/service/repository architecture.
+The declared versions are in the [project file](Aux_Claviers_Citoyens.Api/Aux_Claviers_Citoyens.Api/Aux_Claviers_Citoyens.Api.csproj). The pinned images are in the [Dockerfile](Aux_Claviers_Citoyens.Api/Aux_Claviers_Citoyens.Api/Dockerfile) and [Compose configuration](compose.yaml).
+
+## 4. Software architecture
+
+The main request path runs from a controller through a service and a repository to EF Core. [Program.cs](Aux_Claviers_Citoyens.Api/Aux_Claviers_Citoyens.Api/Program.cs) wires up authentication, authorization, controller routing, and scoped dependencies, including the MariaDB-backed `AppDbContext`.
 
 ```mermaid
-flowchart TD
-    U[UtilisateurController] --> US[IUtilisateurService / UtilisateurService]
-    US --> UR[IUtilisateurRepository / UtilisateurRepository]
-    UR --> DB[AppDbContext]
-    U --> CU[ICurrentUserService / CurrentUserService]
-    A[AuthController] --> DB
-    A --> RS[IRoleService / RoleService]
-    RS --> DB
-    DB --> EF[EF Core / Pomelo]
-    EF --> MYSQL[(MySQL)]
-    TC[TournoisController: unfinished]
-    TC -. missing integration .-> TS[ITournoiService / TournoiService]
-    TS --> TR[ITournoiRepository / TournoiRepository]
-    TR --> DB
-    TEAM[TeamController: no actions] -. injected context only .-> DB
+flowchart LR
+    Client["HTTP client"] --> Pipeline["ASP.NET Core middleware"]
+    Pipeline --> Controller["Controllers"]
+    Controller --> Service["Services via interfaces"]
+    Service --> Repository["Repositories via interfaces"]
+    Repository --> Context["AppDbContext / EF Core"]
+    Context --> Database[("MariaDB")]
+    Service --> Result["DTOs and ServiceResult"]
+    Result --> Controller
+    Controller -->|HTTP response| Client
+    Pipeline -.->|Login and logout| Auth["AuthController and RoleService"]
+    Auth --> Context
 ```
 
-Solid arrows show source-level calls or dependencies. Dashed arrows identify missing integration or an unused injected dependency, rather than working request flows.
+| Component | Responsibility |
+| --- | --- |
+| `Controllers/` | Define routes, receive inputs, apply authorization attributes, and translate operation results into HTTP statuses and response bodies. |
+| `Services/` | Implement business validation and orchestration. Map persisted entities to response DTOs and coordinate calls to repositories. |
+| `Repository/` | Implement async LINQ queries, persistence, and transactions for multi-step changes. |
+| `Interface/` | Define the service and repository contracts registered with dependency injection. |
+| `DTOs/` | Represent request and response shapes. Response DTOs omit stored passwords and token records. |
+| `Models/` | Represent MariaDB entities and mapped columns. |
+| `Results/` | `ServiceResult<T>` carries success, optional data, and an error code. `ServiceResult` is used for operations that do not return data. |
+| `Data/AppDbContext.cs` | Exposes the 12 entity sets and defines composite keys and relationships through EF Core. |
+| `Helpers/` and `Enums/` | Implement password hashing and JWT operations, and define the tournament status values. |
 
-### Responsibilities and current boundaries
+Authentication is an exception to the usual layering. The login and logout actions use `AppDbContext` directly, and role resolution uses a context query.
 
-- **Controllers** bind HTTP requests and select status codes. `UtilisateurController` delegates persistence-related work to its service, although it also injects an unused repository. `AuthController` performs login/logout orchestration and database reads/writes directly.
-- **Services** implement user creation, updates, lookup, duplicate-email checks, password hashing, and DTO mapping. `CurrentUserService` reads claims without querying the database. `RoleService` queries `AppDbContext` directly and resolves the `Utilisateur.role` column; it does not use separate role tables.
-- **Repositories** contain user persistence and tournament-list queries. The user update repository saves an entity already tracked by the same scoped context; it does not attach or update a detached entity itself.
-- **DTOs** separate user API input/output from entities. User responses omit password hashes and roles; login has a separate role-bearing response. `TournoiResponseDto` exists, but `CreateTournoi` is empty.
-- **EF Core** maps entities using attributes and one fluent composite-key configuration. No explicit relationship configuration or navigation properties are present.
+**Example request lifecycle.** On `PATCH /api/tournois/{idTournoi}/matchs/{idMatch}/equipes/{idEquipe}/score`, the middleware authenticates the JWT and checks the `Administrateur` role. `MatchController` binds the score DTO and calls `IMatchService`. `MatchService` validates the IDs and score, checks that the tournament is in progress, and resolves the match and team participation. `IMatchRepository` loads and saves that participation through EF Core. The controller maps the `ServiceResult` to an HTTP response, such as `200` on success, `404` for a missing participation, or `409` when the tournament is outside the scoring state.
 
-In [Program.cs](Aux_Claviers_Citoyens.Api/Aux_Claviers_Citoyens.Api/Program.cs), the role, current-user, user-service, and user-repository interfaces are registered as scoped services, along with `AppDbContext`. **`ITournoiService` and `ITournoiRepository` are not registered**, and `TournoisController` does not inject or call them.
-
-Most types use the `Aux_Claviers_Citoyens.Api` namespace hierarchy. An exception is `AuthController`, declared under `Microsoft.AspNetCore.Identity.Data`; this does not constitute a complete ASP.NET Core Identity integration.
-
-### Results and error handling
-
-`ServiceResult<T>` contains `IsSuccess`, nullable `Data`, and nullable `ErrorCode`. User controllers translate codes such as `EmailAlreadyExists`, `UserNotFound`, `InvalidPassword`, `InvalidInput`, and `invalidId` into HTTP responses. This wrapper is internal; the API returns DTOs or error messages, not a consistent `ServiceResult<T>` JSON envelope.
-
-Errors are a mixture of empty responses and plain message strings. `[ApiController]` also supplies framework binding/validation behavior. No application-wide exception handler, custom exception middleware, or uniform error contract is configured. Database exceptions and malformed stored password hashes are not explicitly handled.
-
-## 4. Repository structure
+## 5. Project structure
 
 ```text
 .
-├── README.md
+├── .env                              # Shareable Compose defaults
+├── .env.compose.example              # Template for private local settings
 ├── .gitignore
+├── README.md
+├── compose.yaml
+├── database/
+│   ├── bootstrap-admin.py
+│   └── init.sql
+├── docs/
+│   └── deployment.md
 └── Aux_Claviers_Citoyens.Api/
     ├── Aux_Claviers_Citoyens.Api.slnx
     └── Aux_Claviers_Citoyens.Api/
+        ├── .dockerignore
         ├── Aux_Claviers_Citoyens.Api.csproj
-        ├── Aux_Claviers_Citoyens.Api.http
+        ├── Dockerfile
         ├── Program.cs
         ├── appsettings.json
         ├── appsettings.Development.json
-        ├── Controllers/       # Authentication, users, tournament stub, team shell
-        ├── Data/             # AppDbContext
-        ├── DTOs/             # Request/response models and current-user information
-        ├── Helpers/          # JwtHelper and PasswordHelper
-        ├── Interface/        # Service and repository contracts
-        ├── Models/           # Twelve EF entity classes
-        ├── Properties/       # launchSettings.json
-        ├── Repository/       # User and tournament persistence
-        ├── Results/          # ServiceResult<T>
-        └── Services/         # User, current-user, role, and tournament services
+        ├── Properties/
+        ├── Controllers/
+        ├── Services/
+        ├── Repository/
+        ├── Interface/
+        ├── DTOs/
+        ├── Models/
+        ├── Results/
+        ├── Data/
+        ├── Helpers/
+        └── Enums/
 ```
 
-Some tournament filenames contain a space before `.cs`, including `ITournoiService .cs`, `ITournoiRepository .cs`, `TournoiRepository .cs`, and `TournoiResponseDto .cs`. Their type names do not contain that space. `RoleService` is in `Services/RolesService.cs`, and `CurrentUSerInfo` is the exact type spelling in `DTOs/CurrentUserInfo.cs`.
+## 6. Database architecture
 
-There is no frontend project, test project, Docker configuration, CI workflow, EF migration directory, or current database initialization script. Comments refer to a Flutter client, but its source is absent. The `.http` file still requests `/weatherforecast/`, for which there is no controller. Git history records removal of an obsolete SQL backup; it is not a supported initialization procedure.
+[database/init.sql](database/init.sql) is the initialization schema for a fresh Compose volume. It defines 12 InnoDB tables using `utf8mb4` and `utf8mb4_general_ci`. It creates the schema without seeding accounts or tournament data. The API generates UUIDs for games, tournaments, and teams. MariaDB generates integer IDs for users, players, events, rounds, matches, and refresh-token records.
 
-## 5. Main features
+```mermaid
+erDiagram
+    utilisateur ||..o{ refreshtoken : "owns"
+    jeu ||..o{ tournoi : "is played in"
+    tournoi ||..o{ round : "has"
+    tournoi ||..o{ equipe : "registers"
+    round ||..o{ matchs : "schedules"
+    joueurs ||--o{ l_appartenance : "has memberships"
+    equipe ||--o{ l_appartenance : "has members"
+    equipe ||--o{ participer : "has match entries"
+    matchs ||--o{ participer : "has team entries"
+    jeu ||--o{ proposer : "defines point rules"
+    evenement ||--o{ proposer : "appears in point rules"
+```
 
-| Domain | Present in source | Current limits |
+| Table | Primary key | Foreign keys and constraints |
 | --- | --- | --- |
-| Authentication | Email/password login, role lookup, JWT issuance, HttpOnly cookies, hashed refresh-token storage, logout revocation. | No refresh endpoint or token rotation; role and cookie issues described below. |
-| Users | Administrator-restricted creation, lookup by ID, current-user lookup, partial profile/password updates. | Role mismatch blocks normal administrator creation; current-user extraction is defective. No public registration or user deletion endpoint. |
-| Tournaments | Entity, response DTO, asynchronous list repository and service. | Controller listing returns `null`; service/repository are disconnected and unregistered. Creation is a no-op; no update/delete or individual lookup action. |
-| Teams | `Equipe` entity and an injectable controller shell. | No team actions, service, or repository; no team business constraints. |
-| Players | `Joueurs` and membership entity `l_appartenance`. | No player endpoints, membership workflow, eligibility checks, or user/player association. |
-| Games | `Jeu` entity and game identifier fields in other models. | No game endpoints or game/tournament validation. |
-| Rounds and matches | `Round`, `Matchs`, and `Participer` models, including a per-participation score field. | No scheduling, bracket generation, results entry, winner calculation, or score-processing logic. |
-| Events | `Evenement` and `Proposer`, including a game-points field. | No event endpoints or event/game management rules. |
+| `utilisateur` | `Id` | Unique `email`, required password hash and role, nullable `nom`. |
+| `refreshtoken` | `Id_RefreshToken` | `Id` references `utilisateur.Id`. `TokenHash` is unique. The row also stores timestamps and optional revocation data. |
+| `jeu` | `Id_jeu` | Unique `titre_jeu`, required image URL. |
+| `tournoi` | `Id_tournoi` | `Id_jeu` references `jeu`. Stores status, start/end timestamps, and maximum team capacity, with a database default of two. |
+| `joueurs` | `Id_joueurs` | Unique `pseudo`, optional avatar URL. The player entity is separate from the user account. |
+| `equipe` | `Id_equipe` | `Id_tournoi` references `tournoi`. Unique `(Id_tournoi, nom_equipe)`. Stores `point_equipe`. |
+| `l_appartenance` | `(Id_joueurs, Id_equipe)` | Both columns are FKs to the player and team tables. The composite key prevents duplicate membership of the same pair. |
+| `round` | `id` | `Id_tournoi` references `tournoi`. Unique `(Id_tournoi, numero_round)`. |
+| `matchs` | `Id_match` | `id` references `round.id`. Unique `(id, numero_match)`. |
+| `participer` | `(Id_equipe, Id_match)` | Both columns are FKs to `equipe` and `matchs`. The score belongs to the team–match pair. |
+| `evenement` | `Id_evenement` | Stores an event label. |
+| `proposer` | `(Id_jeu, Id_evenement)` | Both columns are FKs to `jeu` and `evenement`. `point_jeu` is the point value of that event for that game. |
 
-Tournament status is stored as an `int`; there is no status enum, documented value mapping, or transition validation. Dates and identifiers are represented in models without corresponding scheduling or association rules.
+The schema uses restrictive foreign keys. Repositories handle dependent deletions in the required order. For example, deleting a match removes its participation rows and preserves teams, players, and their memberships. Batch match creation and tournament deletion use explicit transactions.
 
-## 6. Authentication and authorization
+**Match scores and tournament points.** `participer.score` is the result recorded for one team in one match. A match creation request must name exactly two distinct teams, and their initial scores are zero. `equipe.point_equipe` represents tournament points, and `proposer.point_jeu` models game-specific event values. Updating a match score does not award points or compute rankings.
 
-### Login and session handling
+## 7. API documentation
 
-`POST /api/login` looks up `Utilisateur` by email, verifies its password hash, resolves its role, and creates an access JWT plus a random refresh token. Login returns user ID, email, and role; token values are delivered in cookies rather than the JSON response.
+The default Compose base URL is `http://127.0.0.1:8080`. The tables list the exact controller routes. **Public** routes allow anonymous access. **Authenticated** routes require an access token. **Admin** routes require the `Administrateur` role. Protected routes can return `401` at authentication and admin routes can return `403` for an authenticated caller without the role. The tables list normal successes and relevant caller errors. Unexpected failures can produce `500`.
 
-| Item | Implementation |
+Game, tournament, and team IDs are UUIDs. User, player, round, and match identifiers are integers. Requests containing the wrong JSON shape or a nonnumeric integer route parameter can return `400` during model binding. Explicit controller error messages are in French. Framework-generated validation responses can have a different format.
+
+### Authentication and users
+
+| Method | Route | Access | Purpose and responses |
+| --- | --- | --- | --- |
+| POST | `/api/login` | Public | Accepts `email` and `pwd`. `200` with ID, email, role, and cookies. `400` for missing input or password data, `401` for failed credentials, `404` if the account has no recognized role. |
+| POST | `/api/logout` | Refresh cookie | Revokes the stored refresh token and clears the cookies on success. `200` with a message, `400` for a missing cookie, `401` for an invalid or revoked token. |
+| POST | `/api/utilisateur` | Admin | Creates a visitor account from `nom`, `email`, and `pwd`. `201` with profile, `400` for invalid fields, `409` for a duplicate email. |
+| PUT | `/api/utilisateur/update` | Authenticated | Updates your own `nom`, `email`, or `pwd`. `200` with profile, `400` for invalid input, `404` if the account is gone, `409` for an email already in use. |
+| GET | `/api/utilisateur/me` | Authenticated | Returns the current ID, email, and name. `200`, `400` for an invalid ID in the identity, `404` for a missing account. |
+| GET | `/api/utilisateur/{id}` | Authenticated | Looks up an account by ID and returns ID, email, and name. `200`, `400` for an invalid ID, `404` for a missing account. |
+
+### Games
+
+| Method | Route | Access | Purpose and responses |
+| --- | --- | --- | --- |
+| GET | `/api/jeux` | Public | Lists games. `200` with an array. |
+| GET | `/api/jeux/{idJeu}` | Public | Retrieves one game. `200`, `400` for an invalid ID, `404` if missing. |
+| POST | `/api/jeux` | Admin | Creates a game from `titre_jeu` and `url_image_jeu`. `201` with game and `Location`, `400` for invalid fields, `409` for a duplicate title. |
+| PATCH | `/api/jeux/{idJeu}` | Admin | Changes the title or image URL. `200` with game, `400` for invalid input, `404` if missing, `409` for a duplicate title. |
+| DELETE | `/api/jeux/{idJeu}` | Admin | Deletes an unreferenced game. `204`, `400` for an invalid ID, `404` if missing, `409` if a tournament references it. |
+
+### Tournaments
+
+| Method | Route | Access | Purpose and responses |
+| --- | --- | --- | --- |
+| GET | `/api/tournois` | Public | Lists tournaments and their games. `200` with an array. |
+| GET | `/api/tournois/{idTournoi}` | Public | Retrieves tournament details and game information. `200`, `400` for an invalid ID, `404` if missing. |
+| POST | `/api/tournois` | Admin | Creates a planned tournament from `nom_tournoi`, `id_jeu`, and `nombre_equipes` of at least two. `201` with details, `400` for invalid input, `404` if the game is missing. |
+| PATCH | `/api/tournois/{idTournoi}` | Admin | Updates `nom_tournoi`, `id_jeu`, or `status_tournoi`. `200` with details, `400` for invalid input, `404` for a missing tournament or game, `409` for an invalid transition. |
+| DELETE | `/api/tournois/{idTournoi}` | Admin | Deletes a tournament and its dependent competition records. `200` with a confirmation message, `400` for an invalid ID, `404` if missing. |
+
+The status values are `0` planned, `1` in progress, and `2` finished. An update may keep the same status or move one step forward. Starting and finishing set the corresponding UTC timestamps. The creation payload supplies the capacity. The current update payload covers the name, game, and status.
+
+### Players
+
+| Method | Route | Access | Purpose and responses |
+| --- | --- | --- | --- |
+| GET | `/api/joueurs` | Public | Lists players. `200` with an array. |
+| GET | `/api/joueurs/{IdJoueur}` | Public | Retrieves one player. `200`, `400` for an invalid ID, `404` if missing. |
+| POST | `/api/joueurs` | Admin | Creates a player from `pseudo` and optional `url_avatar`. `201` with player, `400` for invalid fields, `409` for an existing pseudonym. |
+| PATCH | `/api/joueurs/{idJoueur}` | Admin | Changes the pseudonym or avatar. `200` with player, `400` for invalid input, `404` if missing, `409` for an existing pseudonym. |
+| DELETE | `/api/joueurs/{idJoueur}` | Admin | Deletes a player without team memberships. `204`, `400` for an invalid ID, `404` if missing, `409` if still on a team. |
+
+### Teams and memberships
+
+| Method | Route | Access | Purpose and responses |
+| --- | --- | --- | --- |
+| GET | `/api/tournois/{idTournoi}/equipes` | Public | Lists teams in the tournament. `200`, `400` for an invalid ID, `404` if the tournament is missing. |
+| GET | `/api/tournois/{idTournoi}/equipes/{idEquipe}` | Public | Gets a team and its `joueurs` roster. `200`, `400` for invalid IDs, `404` if the team is outside the tournament or the resource is missing. |
+| POST | `/api/tournois/{idTournoi}/equipes` | Admin | Registers a team from `nom_equipe` and `url_image_equipe`. `201`, `400` for invalid input, `404` for a missing tournament, `409` for a duplicate name, closed registration, or full capacity. |
+| PATCH | `/api/tournois/{idTournoi}/equipes/{idEquipe}` | Admin | Renames a team. `200` with team, `400` for invalid input, `404` if missing or outside the tournament, `409` for an existing name in that tournament. |
+| DELETE | `/api/tournois/{idTournoi}/equipes/{idEquipe}` | Admin | Removes a team and its roster links when no match references it. `200` with a message, `400` for invalid IDs, `404` for a missing resource, `409` if a match references it. |
+| POST | `/api/tournois/{idTournoi}/equipes/{idEquipe}/joueurs/{idJoueur}` | Admin | Adds a player and returns the updated team and roster. `200`, `400` for invalid IDs, `404` for a missing or out-of-scope resource, `409` if the player already belongs to a team in this tournament. |
+| DELETE | `/api/tournois/{idTournoi}/equipes/{idEquipe}/joueurs/{idJoueur}` | Admin | Removes the membership and returns the updated team and roster. `200`, `400` for invalid IDs, `404` for a missing resource or membership. |
+
+Team registration is allowed in the planned state. The membership check is scoped to the tournament, so the same player can join a team in another tournament.
+
+### Rounds
+
+| Method | Route | Access | Purpose and responses |
+| --- | --- | --- | --- |
+| GET | `/api/tournois/{idTournoi}/rounds` | Public | Lists rounds with their match IDs. `200`, `400` for an invalid ID, `404` if the tournament is missing. |
+| GET | `/api/tournois/{idTournoi}/rounds/{idRound}` | Public | Gets one round and its match IDs. `200`, `400` for invalid IDs, `404` for a missing or out-of-scope round. |
+| POST | `/api/tournois/{idTournoi}/rounds` | Admin | Accepts a nonempty array of objects with positive `numero_round` values. `200` with the tournament and its rounds, `400` for invalid or duplicate input numbers, `404` if the tournament is missing, `409` for a number already in use. |
+| DELETE | `/api/tournois/{idTournoi}/rounds/{idRound}` | Admin | Deletes an empty round. `200` with the tournament and remaining rounds, `400` for invalid IDs, `404` for a missing or out-of-scope round, `409` if it contains matches. |
+
+### Matches and scores
+
+| Method | Route | Access | Purpose and responses |
+| --- | --- | --- | --- |
+| GET | `/api/tournois/{idTournoi}/matchs` | Public | Lists tournament matches, participating team IDs and scores. `200`, `400` for an invalid ID, `404` if the tournament is missing. |
+| GET | `/api/tournois/{idTournoi}/matchs/{idMatch}` | Public | Gets match details and scores. `200`, `400` for invalid IDs, `404` for a missing or out-of-scope match. |
+| POST | `/api/tournois/{idTournoi}/rounds/{idRound}/matchs` | Admin | Creates one match from `numeroMatch` and `equipes`. `200` with the round and its match IDs, `400` for invalid input, `404` for missing or out-of-scope resources, `409` for a match number already used in the round. |
+| POST | `/api/tournois/{idTournoi}/rounds/{idRound}/matchs/batch` | Admin | Creates a nonempty array of matches in one transaction. `200` with the round and its match IDs, `400` for invalid entries or duplicate input numbers, `404` for missing or out-of-scope resources, `409` for a number already used in the round. |
+| DELETE | `/api/tournois/{idTournoi}/rounds/{idRound}/matchs/{idMatch}` | Admin | Removes the match and its participations. `200` with the round and its match IDs, `400` for invalid IDs, `404` if a resource is missing or the match is outside the round. |
+| PATCH | `/api/tournois/{idTournoi}/matchs/{idMatch}/equipes/{idEquipe}/score` | Admin | Sets a nonnegative integer `score` for a participating team. `200` with a message, `400` for invalid input, `404` for a missing resource or participation, `409` if the tournament is outside the in-progress state. |
+
+In Development, the application also exposes the generated document at `GET /openapi/v1.json`. A successful request returns `200`. The shipped Compose profile runs in Production and does not map that endpoint.
+
+### Request and response examples
+
+The examples use synthetic data. Use the actual IDs returned by your API. For protected requests, keep the cookies issued by login in your HTTP client.
+
+**Log in** with `POST /api/login` and `Content-Type: application/json`.
+
+```json
+{
+  "email": "admin@example.invalid",
+  "pwd": "<your administrator password>"
+}
+```
+
+A successful login returns `200 OK`, sets the authentication cookies, and produces a body like this.
+
+```json
+{
+  "id": 1,
+  "email": "admin@example.invalid",
+  "role": "Administrateur"
+}
+```
+
+**Create a game** with `POST /api/jeux` as an administrator.
+
+```json
+{
+  "titre_jeu": "Example Arena",
+  "url_image_jeu": "https://example.invalid/arena.png"
+}
+```
+
+The response is `201 Created` with a `Location` header such as `/api/jeux/12121212-1212-4212-8212-121212121212`.
+
+```json
+{
+  "id_jeu": "12121212-1212-4212-8212-121212121212",
+  "titre_jeu": "Example Arena",
+  "url_image_jeu": "https://example.invalid/arena.png"
+}
+```
+
+**Create a match** with `POST /api/tournois/11111111-1111-4111-8111-111111111111/rounds/7/matchs`. Both teams and the round must belong to that tournament.
+
+```json
+{
+  "numeroMatch": 1,
+  "equipes": [
+    "22222222-2222-4222-8222-222222222222",
+    "33333333-3333-4333-8333-333333333333"
+  ]
+}
+```
+
+The `200 OK` response describes the updated round. The `matchs` array contains match IDs.
+
+```json
+{
+  "id": 7,
+  "numero_round": 1,
+  "id_tournoi": "11111111-1111-4111-8111-111111111111",
+  "matchs": [19]
+}
+```
+
+After starting the tournament with `PATCH /api/tournois/11111111-1111-4111-8111-111111111111` and `{"status_tournoi": 1}`, send `{"score": 7}` to `PATCH /api/tournois/11111111-1111-4111-8111-111111111111/matchs/19/equipes/22222222-2222-4222-8222-222222222222/score`. The successful response is `200 OK` with the string body `Le score de l'équipe a été mis à jour avec succès`.
+
+## 8. Authentication and security
+
+- **JWT and cookies.** Login issues an HMAC-SHA256 access JWT containing user ID, role, and email. The JWT bearer middleware checks the signing key, issuer, audience, and expiry with zero clock skew. It reads the token from the `AccessToken` cookie when present. Compose defaults the JWT lifetime to 15 minutes. The access cookie itself is fixed at 15 minutes. The refresh cookie and its database expiry are set to seven days. The two cookies use `HttpOnly` and `SameSite=Strict`. The database stores a SHA-256 hash of the random refresh token.
+- **Passwords and roles.** The app stores salted PBKDF2-HMAC-SHA256 password hashes with 100,000 iterations. User creation and password changes enforce the 8–48 character range. The bootstrap script requires 16–48 characters. The database role `Admin` maps to the JWT role `Administrateur`. The other recognized roles are `Joueur` and `Visiteur`. Accounts created through the API receive `Visiteur`. Tournament data mutations require admin authorization, while authenticated users can update their own account.
+- **Input and persistence.** ASP.NET Core handles binding and services check IDs, required fields, lengths, duplicates, ownership of nested resources, and score values. The user API checks required email fields and length, and media fields are checked for presence or length where required. General email and URL format validation is still pending. EF Core and Pomelo translate typed LINQ queries and parameterize variable inputs. The SQL schema adds foreign keys and uniqueness constraints.
+- **Container isolation and configuration.** Compose uses a dedicated MariaDB account on the project network. The database has no published host port and the API process runs as a non-root user. Compose injects the connection string and JWT configuration through environment variables. Local appsettings and private exports are excluded from the Docker build.
+- **Security gaps.** Both cookies currently omit `Secure`. Logout clears the cookies and revokes the refresh record, but an already issued access JWT remains valid until expiry. The API has no refresh endpoint, explicit antiforgery protection, or login rate limiting. The CORS policy configures neither a list of allowed origins nor credentialed cross-origin requests. Authenticated users can look up another account's email and name. Use deployment-specific secrets and never reuse values from the tracked local configuration.
+
+## 9. Installation and deployment
+
+Use Docker Desktop in Linux container mode or Docker Engine with Compose. The first build needs registry and NuGet access. Have an available host port and Python 3 for administrator provisioning.
+
+1. Copy [.env.compose.example](.env.compose.example) to `.env.compose.local`. Set distinct `MARIADB_ROOT_PASSWORD`, `MARIADB_PASSWORD`, and `JWT_KEY` values using at least 32 random bytes each, encoded as hexadecimal. Override `API_HOST_PORT` if 8080 is occupied. Keep the local file private.
+2. Run the following from the repository root in PowerShell. MariaDB imports [database/init.sql](database/init.sql) on a fresh volume, and Compose waits for database health before starting the API.
+
+   ```powershell
+   $project = 'aux-claviers-citoyens'
+   $stack = @('-p', $project, '--env-file', '.env', '--env-file', '.env.compose.local')
+   docker compose @stack config --quiet
+   docker compose @stack up -d --build --wait --wait-timeout 120
+   docker compose @stack ps
+   ```
+
+3. Provision the first administrator in an interactive terminal. Then check the public games endpoint. Use your selected port if you overrode the default.
+
+   ```powershell
+   python database/bootstrap-admin.py --project-name $project --env-file .env.compose.local
+   Invoke-RestMethod 'http://127.0.0.1:8080/api/jeux'
+   ```
+
+4. Stop the containers with `docker compose @stack stop` or remove them with `docker compose @stack down`. Both commands keep the volume when used as shown. Run `up` with the same project name to reuse the database.
+
+See the [deployment guide](docs/deployment.md) for secret generation, environment settings, logs, troubleshooting, and a separate fresh installation.
+
+## 10. Testing and validation
+
+| Evidence | What it covers |
 | --- | --- |
-| JWT claims | `ClaimTypes.NameIdentifier` = user ID; `ClaimTypes.Role` = resolved role; `ClaimTypes.Name` = email. |
-| JWT signing/validation | HMAC-SHA256; issuer, audience, signing key, and lifetime validated; zero clock skew. |
-| Access lifetime | JWT uses `Jwt:ExpireMinutes`; checked-in value is `15`. The access cookie independently expires after a hard-coded 15 minutes. |
-| Refresh token | 64 cryptographically random bytes encoded as Base64; only its SHA-256 hash is persisted. Database record and cookie expire after seven days. |
-| Cookies | `AccessToken` and `RefreshToken`; both `HttpOnly=true`, `SameSite=Strict`, **`Secure=false`**. |
-| Token extraction | JWT bearer middleware reads `AccessToken` from cookies. Standard bearer-header handling remains available when no cookie token is supplied. |
-| Logout | Reads the refresh cookie, hashes it, rejects missing/unknown/revoked tokens, sets `RevokedAt`, deletes both cookies, and saves changes. |
+| Pre-deployment audit | Source-level architecture, security and database review, requirements traceability against v2.2, and functional checks on disposable MariaDB. |
+| Phase 1 remediation | Composite keys for participation and event rules, dependency-safe deletions, tracked player updates, default visitor role on user creation, and corrected validation responses. The report recorded 86 post-change checks, 85 of which were also run before the fixes, plus a separate EF model probe. |
+| Docker integration report | **121 successful checks** across two isolated Compose projects. Covered image build, database startup and initialization, authentication and authorization, tournament workflows, French error messages, data retention after restart and container recreation, and setup on a fresh volume. |
 
-This is JWT bearer authentication with manual cookie transport, not an ASP.NET cookie-authentication ticket/session scheme. Logout does not invalidate an already copied access JWT before its expiration. It also does not explicitly reject a refresh record based on `ExpiresAt`.
+These are recorded integration checks using synthetic data on disposable databases. The repository contains no automated unit test project. The Docker report recorded a successful `dotnet build` with 16 warnings.
 
-There is **no refresh route**. Fields such as `ReplacedByTokenHash`, a locally generated unused `tokenFamilyId`, and the unused `HashFingerprint` helper do not provide refresh rotation, reuse detection, or fingerprint enforcement.
+## 11. Known limitations and future improvements
 
-### Roles and current-user lookup
+- **Points and ranking.** The schema defines events and per-game point values. Event management, awarding points, and calculating rankings are pending.
+- **Concurrency.** Sequential validation checks enforce capacity and a single team membership per tournament. Concurrent requests can bypass those application-level checks. Database uniqueness constraints protect their declared keys, but some racing duplicates can still return `500` instead of `409`.
+- **Authentication and production deployment.** The shipped profile serves HTTP on the host's loopback interface. Public deployment requires TLS, secure cookie settings, a deliberate session and revocation policy, and a review of CSRF, CORS, and profile exposure.
+- **Dependencies.** The Docker build reported `NU1903` for `Microsoft.Bcl.Cryptography` `10.0.2` and `NU1902` for `MySqlConnector` `2.4.0`. It also reported legacy OWIN compatibility and obsolete PBKDF2 constructor warnings. [Microsoft .NET advisory](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) · [MySqlConnector advisory](https://github.com/advisories/GHSA-473q-m89c-ghf8)
+- **Differences from v2.2.** The brief describes a session created on the first API consultation, with authentication stored in that session. The implementation uses JWT cookies issued on login and administrator-only account creation. The API uses three numeric tournament states and ISO 8601 timestamps, while the brief describes a Boolean state and day/month/year dates. It generates round and match IDs on the server, and a round exposes its number and match IDs. The brief describes IDs in creation inputs and a name in the round list. Score updates require an in-progress tournament. There is no separate match state to enforce the brief's in-progress match condition.
 
-`RoleService` accepts only `Admin`, `Joueur`, and `Visiteur`; other values return no role and cause login to return `404`. User creation instead requires `[Authorize(Roles = "Administrateur")]`. Therefore, tokens issued by this login flow do not satisfy the creation policy. Newly created users also receive no role assignment in `UtilisateurService`; a database default, if any, is not documented.
+## 12. Author and educational context
 
-The other user actions require `[Authorize]`. Lookup by ID permits any authenticated caller and returns that user's ID, name, and email, without ownership or administrator checks. Authentication and tournament controllers have no `[Authorize]` attributes; logout relies on possession of the refresh cookie.
-
-**Known current-user defect:** `CurrentUserService.GetCurrentUser` constructs `ServiceResult<CurrentUSerInfo>` but never constructs its `Data` object before assigning `Data.Role` and `Data.UserId`. Valid claims therefore reach a null dereference. This affects `/api/utilisateur/me` and `/api/utilisateur/update`; their service implementations exist, but these HTTP flows should not be described as working.
-
-### Password handling
-
-`PasswordHelper` uses PBKDF2-SHA256 with a 16-byte random salt, 100,000 iterations, and a 48-byte derived hash. Salt and hash are concatenated and Base64 encoded for storage. Creation and password updates require 8–48 characters. A password update does not request the previous password or revoke existing tokens. Hash verification uses a manual byte comparison rather than a dedicated constant-time comparison and does not validate malformed stored hash input before decoding/copying.
-
-## 7. Database architecture
-
-[AppDbContext.cs](Aux_Claviers_Citoyens.Api/Aux_Claviers_Citoyens.Api/Data/AppDbContext.cs) exposes twelve `DbSet` properties. Table/column names, maximum string lengths, and keys are specified with model attributes. The sole fluent configuration is `HasKey(r => new { r.Id_joueurs, r.Id_equipe })` for `l_appartenance`.
-
-| Entity / table | Configured primary key | Other significant columns |
-| --- | --- | --- |
-| `Utilisateur` / `utilisateur` | `Id` (`int`) | `email`, `nom`, `Pwd`, `role` |
-| `RefreshToken` / `RefreshToken` | `Id_RefreshToken` (`int`) | `TokenHash`, timestamps, `ReplacedByTokenHash`, `Id` |
-| `Tournoi` / `tournoi` | `Id_tournoi` (`string`, max 36) | `nom_tournoi`, integer status, nullable start/end dates, `Id_jeu` |
-| `Equipe` / `equipe` | `Id_equipe` (`string`, max 36) | Name, image URL, `point_equipe`, `Id_tournoi` |
-| `Joueurs` / `joueurs` | `Id_joueurs` (`int`) | `pseudo`, avatar URL |
-| `l_appartenance` / `l_appartenance` | Composite: `Id_joueurs`, `Id_equipe` | Membership identifier pair |
-| `Jeu` / `jeu` | `Id_jeu` (`string`, max 36) | Title, image URL |
-| `Round` / `round` | `id` (`int`) | `numero_round`, `Id_tournoi` |
-| `Matchs` / `matchs` | `Id_match` (`int`) | `numero_match`, `Id` (`int`, target not configured) |
-| `Participer` / `participer` | **`Id_equipe` only** | `Id_match`, `score` |
-| `Evenement` / `evenement` | `Id_evenement` (`int`) | `libelle` |
-| `Proposer` / `proposer` | **`Id_jeu` only** | `Id_evenement`, `point_jeu` |
-
-### Relationships and schema limitations
-
-The models contain scalar identifiers representing intended associations: tournament/game, team/tournament, round/tournament, player/team membership, team/match participation, game/event proposals, and refresh-token/user. **No navigation properties, `[ForeignKey]` declarations, or `HasOne`/`HasMany` mappings establish these as EF relationships.** Their database foreign keys and cardinalities cannot be verified from this repository. In particular, `Matchs.Id` has no explicit target, and no field links `Joueurs` to `Utilisateur`.
-
-The membership composite key distinguishes player/team pairs, but no service enforces team capacity or limits a player's memberships. The participation key permits only one record per team in EF's model, regardless of match; the proposal key permits only one record per game, regardless of event. These are not composite keys in the current code.
-
-There are no configured unique email/token-hash indexes, explicit cascade rules, seeds, EF migrations, `Database.Migrate`, or `EnsureCreated` calls. An external database may have additional constraints, but its current schema is not included. String identifiers are not generated by application code. No authoritative schema creation or first-administrator provisioning procedure is documented.
-
-## 8. API documentation
-
-All controller routes below come from the current source. Successful responses assume the request reaches the relevant code branch, with valid configuration and database schema. Binding failures can also produce framework `400` responses; protected routes can produce `401` or `403` before controller execution.
-
-### Explicit HTTP actions
-
-| Method | Route | Purpose / request | Authorization | Source-level success | Important errors / limitations |
-| --- | --- | --- | --- | --- | --- |
-| `POST` | `/api/login` | JSON `email`, `pwd`; authenticate an existing account. | Public | `200`: `{ id, email, role }` plus authentication cookies. | `400`: blank credentials or missing stored hash; `401`: unknown user or wrong password; `404`: unresolved role. Malformed hashes can throw. |
-| `POST` | `/api/logout` | No body; requires `RefreshToken` cookie. | No `[Authorize]`; refresh-cookie check in action | `200`: logout message; revokes refresh record and deletes cookies. | `400`: missing refresh cookie; `401`: unknown or revoked refresh token. |
-| `POST` | `/api/utilisateur` | JSON `nom`, `email`, `pwd`; create a user. | Role **`Administrateur`** | `201`: `{ id, email, nom }`. | `400`: blank input or password outside 8–48 characters; `409`: email already exists. Login issues different role names; no role is assigned to the new user. |
-| `PUT` | `/api/utilisateur/update` | JSON with one or more of `nom`, `email`, `pwd`; update the caller. | Authenticated | Intended `200`: `{ id, email, nom }`. | `400`: empty update, invalid password, or missing user; `409`: duplicate email; `401`: invalid claims. **Current-user null dereference blocks valid-claims flow.** |
-| `GET` | `/api/utilisateur/me` | No body; retrieve caller profile. | Authenticated | Intended `200`: `{ id, email, nom }`. | `400`: invalid ID; `404`: missing user; `401`: invalid claims. **Same current-user defect.** |
-| `GET` | `/api/utilisateur/{id}` | Integer ID; retrieve another or the same user's profile. | Authenticated | `200`: `{ id, email, nom }`. | `400`: nonpositive/invalid ID; `404`: missing user. No per-user access restriction. |
-| `GET` | `/api/tournois` | Intended tournament listing; no body. | Public | **No implemented success response:** `GetAll()` returns `null`. | Does not call the existing tournament service or repository; runtime failure expected. |
-
-### Unfinished actions and absent routes
-
-`TournoisController.CreateTournoi()` is a public method with no HTTP verb attribute or action-specific route. It inherits the controller's `/api/tournois` route without a method restriction and merely returns an empty `Ok()`; it does not accept a creation DTO or save a tournament. Its overlap with `GetAll` is a routing/API-description concern. It is not a verified `POST` creation contract, and there is no `/api/tournois/CreateTournoi` route attribute.
-
-`TeamController` declares `/api/team` but has **no actions**, so the prefix alone provides no team endpoint. There are no refresh, public registration, user deletion, game, player, round, match, event, or complete tournament CRUD endpoints.
-
-### Request shapes
-
-With default ASP.NET Core JSON options, examples use camel-case JSON properties. These are request illustrations, not requests executed during this review.
-
-Login:
-
-```json
-{
-  "email": "player@example.invalid",
-  "pwd": "<existing-account-password>"
-}
-```
-
-User creation, subject to the role-policy blocker:
-
-```json
-{
-  "nom": "Example Player",
-  "email": "player@example.invalid",
-  "pwd": "<password-of-8-to-48-characters>"
-}
-```
-
-Profile update, subject to the current-user blocker:
-
-```json
-{
-  "nom": "Updated Display Name"
-}
-```
-
-Name and email values are trimmed during creation/update. Email format is not validated, and entity maximum lengths are not mirrored by DTO validation attributes. Omitting `pwd` during an update retains the existing hash; providing a non-null blank password is rejected. User responses never include `Pwd`.
-
-### OpenAPI
-
-`AddOpenApi()` is registered and `MapOpenApi()` is called only in Development. With its default mapping, the document is expected at `/openapi/v1.json`. No interactive Swagger UI is installed/configured. Document generation has not been verified, especially with the methodless tournament action described above.
-
-## 9. Getting started
-
-### Prerequisites
-
-- A .NET SDK capable of targeting **.NET 10** and restoring the exact package versions declared in the project file.
-- A reachable MySQL server compatible with the selected Pomelo provider. The required server version is not documented.
-- An existing database whose schema matches the models, including refresh-token storage, plus a suitably restricted application account.
-- Existing user data and a usable role for login. There is no working first-administrator bootstrap procedure in the repository.
-- Optionally, Visual Studio with .NET 10 support to open the `.slnx` solution.
-
-Schema provisioning is a prerequisite that this repository does not currently explain. No migration, seed, or backup-import command is provided here because there is no current authoritative initialization artifact.
-
-## 10. Configuration
-
-Configuration is read from the API project's `appsettings.json`, optional environment-specific settings, and standard ASP.NET Core configuration providers. `appsettings.Development.json` currently contains logging settings only. A `.env` file is ignored by Git, but no `.env` loader is configured.
-
-| Configuration key | Purpose |
-| --- | --- |
-| `ConnectionStrings:DefaultConnection` | MySQL connection string used by `AppDbContext` and server-version autodetection. |
-| `Jwt:Key` | Secret HMAC signing key; provide a strong private value suitable for HS256. |
-| `Jwt:Issuer` | Expected issuer used both when issuing and validating JWTs. |
-| `Jwt:Audience` | Expected audience used both when issuing and validating JWTs. |
-| `Jwt:ExpireMinutes` | Integer JWT lifetime; the cookie lifetime remains hard-coded separately. |
-| `Logging:LogLevel` | ASP.NET Core logging thresholds. |
-| `AllowedHosts` | Host filtering configuration; checked-in value is `*`. |
-
-The tracked configuration contains a populated signing key and database connection settings. Their values are intentionally omitted from this README. Treat the signing key as exposed and replace it before relying on the application.
-
-For a local PowerShell session, replace **every placeholder** before using these environment overrides. These assignments are examples for a developer; they were not executed during the review and do not create configuration files:
-
-```powershell
-$env:ConnectionStrings__DefaultConnection = 'Server=<mysql-host>;Port=<mysql-port>;Database=<database-name>;User=<database-user>;Password=<database-password>;'
-$env:Jwt__Key = '<strong-private-signing-key>'
-$env:Jwt__Issuer = '<local-issuer>'
-$env:Jwt__Audience = '<local-audience>'
-$env:Jwt__ExpireMinutes = '15'
-```
-
-The `AllowFlutterWeb` CORS policy calls `WithOrigins()` with no origins and does not call `AllowCredentials()`. Despite its name/comment, it does not currently configure credentialed requests from a separate Flutter web origin. This cannot be resolved through the configuration keys above alone.
-
-## 11. Running the application locally
-
-The following commands reflect the actual project layout but are **unverified setup instructions**. Run them only after supplying private configuration and a matching database. Existing implementation defects remain applicable.
-
-From the repository root, in the same PowerShell session as the environment overrides:
-
-```powershell
-Set-Location './Aux_Claviers_Citoyens.Api/Aux_Claviers_Citoyens.Api'
-dotnet restore './Aux_Claviers_Citoyens.Api.csproj'
-dotnet run --project './Aux_Claviers_Citoyens.Api.csproj' --launch-profile https
-```
-
-The checked-in [launch settings](Aux_Claviers_Citoyens.Api/Aux_Claviers_Citoyens.Api/Properties/launchSettings.json) define:
-
-| Profile | URLs | Environment |
-| --- | --- | --- |
-| `https` | `https://localhost:7021` and `http://localhost:5174` | Development |
-| `http` | `http://localhost:5174` | Development |
-
-The HTTPS profile requires a usable local ASP.NET Core development certificate. The application enables HTTPS redirection. In Development, the expected OpenAPI URL for the HTTPS profile is `https://localhost:7021/openapi/v1.json`, subject to the generation limitations above. No browser is launched automatically.
-
-Startup does not create or migrate the database. Server-version autodetection requires a reachable database server when the context options are initialized. Configuration, connectivity, schema, and startup success have not been verified.
-
-## 12. Project implementation status
-
-**Implemented** means substantive source code exists, not that an end-to-end test passed. **Partially implemented** means code/scaffolding exists with essential gaps or blockers. **Not implemented** means no workflow implementation was found.
-
-| Capability | Classification | Evidence / remaining gap |
-| --- | --- | --- |
-| Password hashing and verification | Implemented | PBKDF2 helper used by login and user writes; verification hardening remains. |
-| Login and JWT validation | Implemented | Login action, JWT helper, middleware, claims, and cookies; role/configuration prerequisites apply. |
-| Logout | Implemented | Refresh-hash lookup, revocation timestamp, cookie deletion; copied access tokens retain their lifetime. |
-| Refreshing/rotating tokens | Partially implemented | Token issuance, persistence, and replacement field exist; no refresh action or rotation/reuse logic. |
-| User creation / role assignment | Partially implemented | Controller/service/repository exist; administrator role mismatch and omitted role assignment remain. |
-| Authenticated user lookup by ID | Implemented | Service validation, repository lookup, response DTO; available to all authenticated callers. |
-| Current-user profile retrieval | Partially implemented | Action and lookup service exist; claim-result initialization defect blocks the flow. |
-| Profile and password updates | Partially implemented | Validation, hashing, and tracked-entity save exist; same current-user blocker. |
-| Tournament listing | Partially implemented | Repository and DTO-mapping service exist; controller returns `null`, DI wiring absent. |
-| Tournament creation | Partially implemented | Empty input DTO and no-op public controller method; no validation or persistence. |
-| Tournament lookup by ID, update, deletion, status transitions | Not implemented | No corresponding workflow/actions. |
-| Team, player, and membership management | Partially implemented | Entities and team controller shell only; no HTTP workflows or business constraints. |
-| Games, rounds, matches, scores, events | Partially implemented | Data models only; no management, scheduling, scoring, or results workflows. |
-| Database provisioning | Not implemented | No current migrations, initialization script, seeds, or automatic initialization. |
-| Automated tests and frontend | Not implemented in this repository | No test or frontend project found. |
-
-These classifications cannot be presented as a requirements acceptance matrix because the cahier des charges is unavailable.
-
-## 13. Remaining development work
-
-1. Initialize the current-user result data and align administrator role names and account-role assignment; define a first-administrator provisioning process.
-2. Connect/register tournament services and repositories, give actions explicit HTTP contracts, and implement creation, lookup, update, deletion, and status/date rules.
-3. Specify and implement team/player constraints, membership, game associations, round/match scheduling, scoring, and results workflows.
-4. Define authoritative database relationships, suitable association keys, unique constraints, and a reproducible schema/provisioning process.
-5. Complete refresh-token renewal, rotation/reuse handling, expiry enforcement, and token revocation policies.
-6. Standardize DTO validation, exception handling, and API error responses; address cookie, CORS, access-control, and secret-management issues.
-7. Add meaningful automated coverage and verify restore, build, startup, and documented HTTP contracts. Replace the stale `.http` example and validate OpenAPI generation.
-8. Restore the original specification to enable an evidence-based requirements comparison.
-
-These items describe future work; none was implemented as part of creating this README.
-
-## 14. Security considerations
-
-- **Signing-key exposure:** a populated JWT key is tracked in configuration. Replace it, keep private values outside version control, and review repository history when assessing exposure.
-- **Cookie transport:** both cookies explicitly use `Secure=false`. HttpOnly prevents direct script reads but does not provide secure transport or replace a deliberate CSRF strategy. `SameSite=Strict` exists; no explicit anti-forgery setup is present.
-- **Authorization:** the administrator role mismatch, missing role assignment, and unrestricted authenticated profile-by-ID access need review against the actual intended policy.
-- **Session lifecycle:** no refresh endpoint or rotation exists. Password changes and logout do not revoke already issued access JWTs; logout does not check refresh expiry.
-- **Validation and persistence:** duplicate-email checking is an application-level query without a configured unique index. Concurrent writes can race. DTOs lack email-format and maximum-length validation matching the models.
-- **Password verification:** malformed stored hashes can throw, and the comparison does not use a dedicated constant-time API. Password changes do not verify the previous password.
-- **Browser integration:** the empty-origin CORS policy does not enable the credentialed cross-origin client described in comments.
-- **Operational controls:** no explicit login rate limiting, global exception-response policy, or deployed-environment security configuration is demonstrated.
-
-These are findings from source inspection, not results of a penetration test or a complete security audit.
-
-## 15. Educational context
-
-Aux Claviers Citoyens is presented as a BTS SIO SLAM project focused on application development and data management. The current repository illustrates both implemented foundations and an ongoing architectural refactor. Its educational context is provided by the project brief; the original specification and assessment criteria are absent from the checkout.
-
-No license or contributor attribution file was found. This README does not infer authorship, licensing terms, deployment targets, or assessment outcomes.
-
-## 16. Documentation verification scope
-
-This documentation was checked against project/dependency declarations, all controllers, services, interfaces, repositories, DTOs, entities, helpers, context mappings, configuration structure, launch profiles, and selected Git history. Secret values and historical SQL backup contents were not reproduced.
-
-Only the root `README.md` was created. No source/configuration changes, dependency installation, restore/build/test execution, application startup, database operations, staging, commits, or pushes were performed as part of this review.
+Aux Claviers Citoyens is an educational project for the French **BTS Services informatiques aux organisations**, **Solutions logicielles et applications métiers (SIO SLAM)** specialization. It applies API design, relational modeling, authorization, and container deployment to an esports tournament workflow. See the repository's Git history for contributor attribution.
