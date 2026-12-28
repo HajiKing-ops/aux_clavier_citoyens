@@ -7,17 +7,20 @@ namespace Aux_Claviers_Citoyens.Api.Models
     [Table("utilisateur")]
     public class Utilisateur
     {
+        public const int MaxEmailLength = 200;
+        public const int MaxNameLength = 60;
+
         [Key]
         [Column("Id")]
         public int Id { get; set; }
 
 
         [Column("email")]
-        [MaxLength(200)]
+        [MaxLength(MaxEmailLength)]
         public string? email { get; set; }
 
         [Column("nom")]
-        [MaxLength(60)]
+        [MaxLength(MaxNameLength)]
         public string? nom { get; set; }
 
         [Column("Pwd")]

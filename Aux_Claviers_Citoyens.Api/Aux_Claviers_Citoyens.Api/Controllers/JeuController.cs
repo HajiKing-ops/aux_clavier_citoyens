@@ -31,13 +31,13 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if(jeu.ErrorCode == "InvalidJeuId")
                 {
-                    return BadRequest("InvalidJeuId");
+                    return BadRequest("L'identifiant du jeu est invalide.");
                 }
                 if(jeu.ErrorCode == "NoGame")
                 {
-                    return NotFound("There is no game");
+                    return NotFound("Le jeu demandé est introuvable.");
                 }
-                return StatusCode(500,"Unexpected error while retrieving game");
+                return StatusCode(500,"Une erreur inattendue est survenue lors de la récupération du jeu.");
             }
             return Ok(jeu.Data);
         }
@@ -50,20 +50,28 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if(jeuCree.ErrorCode == "titreEmpty")
                 {
-                    return BadRequest("titre est vide");
+                    return BadRequest("Le titre du jeu ne peut pas être vide.");
                 }
                 if(jeuCree.ErrorCode == "imageEmpty")
                 {
-                    return BadRequest("img est vide");
+                    return BadRequest("L'URL de l'image du jeu ne peut pas être vide.");
+                }
+                if(jeuCree.ErrorCode == "MaxTitre")
+                {
+                    return BadRequest("Le titre du jeu ne doit pas dépasser 50 caractères.");
+                }
+                if(jeuCree.ErrorCode == "maxImage")
+                {
+                    return BadRequest("L'URL de l'image du jeu ne doit pas dépasser 255 caractères.");
                 }
                 if(jeuCree.ErrorCode == "GameExists")
                 {
-                    return BadRequest("jeu deja exists");
+                    return Conflict("Un jeu porte déjà ce titre.");
                 }
-                return StatusCode(500, "Unexpected error while retrieving tournament");
+                return StatusCode(500, "Une erreur inattendue est survenue lors de la création du jeu.");
             }
             return Created(
-                $"/api/tournois/{jeuCree.Data!.Id_jeu}",
+                $"/api/jeux/{jeuCree.Data!.Id_jeu}",
                 jeuCree.Data
             );
         }
@@ -77,38 +85,38 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if(jeu.ErrorCode == "InvalidJeuId")
                 {
-                    return BadRequest("L'identifiant du jeu est invalide");
+                    return BadRequest("L'identifiant du jeu est invalide.");
                 }
                 if(jeu.ErrorCode == "NoFieldsToUpdate")
                 {
-                    return BadRequest("Au moins un champ doit être renseigné pour effectuer la modification");
+                    return BadRequest("Au moins un champ doit être renseigné pour effectuer la modification.");
                 }
                 if(jeu.ErrorCode == "titreEmpty")
                 {
-                    return BadRequest("Le titre du jeu ne peut pas être vide");
+                    return BadRequest("Le titre du jeu ne peut pas être vide.");
                 }
                 if(jeu.ErrorCode == "MaxTitre")
                 {
-                    return BadRequest("Le titre du jeu ne doit pas dépasser 50 caractères");
+                    return BadRequest("Le titre du jeu ne doit pas dépasser 50 caractères.");
                 }
                 if(jeu.ErrorCode == "imageEmpty")
                 {
-                    return BadRequest("L'URL de l'image du jeu ne peut pas être vide");
+                    return BadRequest("L'URL de l'image du jeu ne peut pas être vide.");
                 }
                 if(jeu.ErrorCode == "maxImage")
                 {
-                    return BadRequest("L'URL de l'image du jeu ne doit pas dépasser 255 caractères");
+                    return BadRequest("L'URL de l'image du jeu ne doit pas dépasser 255 caractères.");
                 }
                 if(jeu.ErrorCode == "GameNotExists")
                 {
-                    return NotFound("Le jeu demandé est introuvable");
+                    return NotFound("Le jeu demandé est introuvable.");
                 }
                 if(jeu.ErrorCode == "GameTitleExists")
                 {
-                    return Conflict("Un autre jeu possède déjà ce titre");
+                    return Conflict("Un autre jeu porte déjà ce titre.");
                 }
 
-                return StatusCode(500,"Une erreur inattendue est survenue lors de la modification du jeu");
+                return StatusCode(500,"Une erreur inattendue est survenue lors de la modification du jeu.");
             }
             return Ok(jeu.Data);
         }
@@ -121,17 +129,17 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if(deleteJeu.ErrorCode == "InvalidJeuId")
                 {
-                    return BadRequest("L'identifiant du jeu est invalide");
+                    return BadRequest("L'identifiant du jeu est invalide.");
                 }
                 if(deleteJeu.ErrorCode == "GameNotExists")
                 {
-                    return NotFound("Le jeu demandé est introuvable");
+                    return NotFound("Le jeu demandé est introuvable.");
                 }
                 if(deleteJeu.ErrorCode == "IsUsedByTournois")
                 {
-                    return Conflict("Impossible de supprimer ce jeu, car il est associé à un ou plusieurs tournois");
+                    return Conflict("Impossible de supprimer ce jeu, car il est associé à un ou plusieurs tournois.");
                 }
-                return StatusCode(500,"Une erreur inattendue est survenue lors de la suppression du jeu");
+                return StatusCode(500,"Une erreur inattendue est survenue lors de la suppression du jeu.");
             }
             return NoContent();
         }

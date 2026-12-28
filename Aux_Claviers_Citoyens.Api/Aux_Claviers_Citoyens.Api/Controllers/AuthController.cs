@@ -66,7 +66,7 @@ public class AuthController : ControllerBase
 
         if (string.IsNullOrWhiteSpace(role))
         {
-            return NotFound("Role not found");
+            return NotFound("Aucun rôle valide n'est associé à ce compte.");
         }
         var tokenFamilyId = Guid.NewGuid().ToString(); // create a new refresh token family identifier 
 
@@ -111,7 +111,7 @@ public class AuthController : ControllerBase
 
         if (string.IsNullOrWhiteSpace(refreshToken))
         {
-            return BadRequest("RefreshToken n'existe pas");
+            return BadRequest("Le jeton de renouvellement est manquant.");
         }
 
         var refreshTokenHash = JwtHelper.HashRefreshToken(refreshToken); // Hash before database lookup
@@ -121,13 +121,13 @@ public class AuthController : ControllerBase
 
         if (search == null)
         {
-            return Unauthorized("Le jeton n'existe pas.");
+            return Unauthorized("Le jeton de renouvellement est invalide.");
         }
 
         // Reject already revoked refresh tokens
         if (search.RevokedAt != null)
         {
-            return Unauthorized("Ce jeton a deja ete utilise ou vous etes deconnecte");
+            return Unauthorized("Le jeton de renouvellement a été révoqué.");
         }
 
         // Revoke the refresh  token and clear authentication cookies

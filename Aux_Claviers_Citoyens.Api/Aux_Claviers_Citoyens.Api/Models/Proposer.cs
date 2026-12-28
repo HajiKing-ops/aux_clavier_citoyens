@@ -5,7 +5,6 @@ namespace Aux_Claviers_Citoyens.Api.Models
     [Table("proposer")]
     public class Proposer
     {
-        [Key]
         [Column("Id_jeu")]
         [MaxLength(36)]
         public string? Id_jeu { get; set; }

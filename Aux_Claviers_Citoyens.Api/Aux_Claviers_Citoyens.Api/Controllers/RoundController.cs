@@ -25,13 +25,13 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if(rounds.ErrorCode == "InvalidTournamentId")
                 {
-                    return BadRequest("L'identifiant du tournoi est invalide");
+                    return BadRequest("L'identifiant du tournoi est invalide.");
                 }
                 if(rounds.ErrorCode == "TournoiNotFound")
                 {
-                    return NotFound("Le tournoi demandé est introuvable");
+                    return NotFound("Le tournoi demandé est introuvable.");
                 }
-                return StatusCode(500, "Une erreur inattendue est survenue lors de la récupération des rounds");
+                return StatusCode(500, "Une erreur inattendue est survenue lors de la récupération des rounds.");
             }
             return Ok(rounds.Data);
         }
@@ -43,21 +43,21 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if(round.ErrorCode == "InvalidTournamentId")
                 {
-                    return BadRequest("L'identifiant du tournoi est invalide");
+                    return BadRequest("L'identifiant du tournoi est invalide.");
                 }
                 if(round.ErrorCode == "InvalidRoundId")
                 {
-                    return BadRequest("L'identifiant du round est invalide");
+                    return BadRequest("L'identifiant du round est invalide.");
                 }
                 if(round.ErrorCode == "TournoiNotFound")
                 {
-                    return NotFound("Le tournoi demandé est introuvable");
+                    return NotFound("Le tournoi demandé est introuvable.");
                 }
                 if(round.ErrorCode == "RoundNotFound")
                 {
-                    return NotFound("Le round demandé est introuvable dans ce tournoi");
+                    return NotFound("Le round demandé est introuvable dans ce tournoi.");
                 }
-                return StatusCode(500, "Une erreur inattendue est survenue lors de la récupération des rounds");
+                return StatusCode(500, "Une erreur inattendue est survenue lors de la récupération du round.");
             }
             return Ok(round.Data);
         }
@@ -71,29 +71,29 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if(roundCreate.ErrorCode == "InvalidTournamentId")
                 {
-                    return BadRequest("L'identifiant du tournoi est invalide");
+                    return BadRequest("L'identifiant du tournoi est invalide.");
                 }
                 if(roundCreate.ErrorCode == "EmptyRoundsList")
                 {
-                    return BadRequest("La liste des rounds ne peut pas être vide");
+                    return BadRequest("La liste des rounds ne peut pas être vide.");
                 }
                 if(roundCreate.ErrorCode == "InvalidRoundNumber")
                 {
-                    return BadRequest("Chaque round doit être renseigné avec un numéro supérieur à zéro");
+                    return BadRequest("Le numéro de chaque round doit être supérieur à zéro.");
                 }
                 if(roundCreate.ErrorCode == "DuplicateRoundNumber")
                 {
-                    return BadRequest("	La liste contient des numéros de rounds en double");
+                    return BadRequest("La liste contient des numéros de round en double.");
                 }
                 if(roundCreate.ErrorCode == "TournoiNotFound")
                 {
-                    return NotFound("Le tournoi demandé est introuvable");
+                    return NotFound("Le tournoi demandé est introuvable.");
                 }
                 if(roundCreate.ErrorCode == "RoundNumberAlreadyExists")
                 {
-                    return Conflict("Un ou plusieurs numéros de rounds existent déjà dans ce tournoi");
+                    return Conflict("Au moins un round porte déjà l'un de ces numéros dans ce tournoi.");
                 }
-                return StatusCode(500, "Une erreur inattendue est survenue lors de la création des rounds");
+                return StatusCode(500, "Une erreur inattendue est survenue lors de la création des rounds.");
             }
             return Ok(roundCreate.Data);
         }
@@ -107,25 +107,25 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if(roundDelete.ErrorCode == "InvalidTournamentId")
                 {
-                    return BadRequest("L'identifiant du tournoi est invalide");
+                    return BadRequest("L'identifiant du tournoi est invalide.");
                 }
                 if(roundDelete.ErrorCode == "InvalidRoundId")
                 {
-                    return BadRequest("L'identifiant du round est invalide");
+                    return BadRequest("L'identifiant du round est invalide.");
                 }
                 if(roundDelete.ErrorCode == "TournoiNotFound")
                 {
-                    return NotFound("Le tournoi demandé est introuvable");
+                    return NotFound("Le tournoi demandé est introuvable.");
                 }
                 if(roundDelete.ErrorCode == "RoundNotFound")
                 {
-                    return NotFound("Le round demandé est introuvable dans ce tournoi");
+                    return NotFound("Le round demandé est introuvable dans ce tournoi.");
                 }
                 if(roundDelete.ErrorCode == "RoundUsedByMatchs")
                 {
-                    return Conflict("Impossible de supprimer ce round, car il contient un ou plusieurs matchs");
+                    return Conflict("Impossible de supprimer ce round, car il contient un ou plusieurs matchs.");
                 }
-                return StatusCode(500, "Une erreur inattendue est survenue lors de la suppression du round");
+                return StatusCode(500, "Une erreur inattendue est survenue lors de la suppression du round.");
             }
             return Ok(roundDelete.Data);
         }

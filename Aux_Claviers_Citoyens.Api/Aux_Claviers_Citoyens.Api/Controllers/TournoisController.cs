@@ -38,25 +38,29 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if(result.ErrorCode == "EmptyFields")
                 {
-                    return BadRequest("EmptyFields");
+                    return BadRequest("Le nom du tournoi et l'identifiant du jeu sont obligatoires.");
                 }
                 if(result.ErrorCode == "TournamentNameTooLong")
                 {
-                    return BadRequest("TournamentNameTooLong");
+                    return BadRequest("Le nom du tournoi ne doit pas dépasser 50 caractères.");
+                }
+                if(result.ErrorCode == "InvalidGameId")
+                {
+                    return BadRequest("L'identifiant du jeu est invalide.");
                 }
                 if(result.ErrorCode == "GameDoesn'tExist")
                 {
-                    return NotFound("GameDoesn'tExist");
+                    return NotFound("Le jeu demandé est introuvable.");
                 }
                 if(result.ErrorCode == "NumberEquipeLessThan2")
                 {
-                    return BadRequest("NumberEquipeLessThan2");
+                    return BadRequest("Le tournoi doit autoriser au moins deux équipes.");
                 }
                 if (result.ErrorCode == "GameNameNotFound")
                 {
-                    return StatusCode(500, "Unable to retrieve game information");
+                    return StatusCode(500, "Une erreur inattendue est survenue lors de la création du tournoi.");
                 }
-                return StatusCode(500, "Unexpected tournament creation error");
+                return StatusCode(500, "Une erreur inattendue est survenue lors de la création du tournoi.");
             }
             return Created(
                 $"/api/tournois/{result.Data!.Id_tournoi}",
@@ -75,46 +79,46 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if(tournoi.ErrorCode == "InvalidTournamentId")
                 {
-                    return BadRequest("InvalidTournamentId");
+                    return BadRequest("L'identifiant du tournoi est invalide.");
                 }
                 if(tournoi.ErrorCode == "NoFieldsToUpdate")
                 {
-                    return BadRequest("NoFieldsToUpdate");
+                    return BadRequest("Au moins un champ doit être renseigné pour effectuer la modification.");
                 }
                 if(tournoi.ErrorCode == "TournoiNotFound")
                 {
-                    return NotFound("TournoiNotFound");
+                    return NotFound("Le tournoi demandé est introuvable.");
                 }
                 if(tournoi.ErrorCode == "TournamentNameTooLong")
                 {
-                    return BadRequest("TournamentNameTooLong");
+                    return BadRequest("Le nom du tournoi ne doit pas dépasser 50 caractères.");
                 }
                 if(tournoi.ErrorCode == "InvalidTournamentName")
                 {
-                    return BadRequest("InvalidTournamentName");
+                    return BadRequest("Le nom du tournoi ne peut pas être vide.");
                 }
                 if(tournoi.ErrorCode == "InvalidGameId")
                 {
-                    return BadRequest("InvalidGameId");
+                    return BadRequest("L'identifiant du jeu est invalide.");
                 }
                 if(tournoi.ErrorCode == "GameNotFound")
                 {
-                    return NotFound("GameNotFound");
+                    return NotFound("Le jeu demandé est introuvable.");
                 }
                 if(tournoi.ErrorCode == "GameNameNotFound")
                 {
-                    return StatusCode(500, "GameNameNotFound");
+                    return StatusCode(500, "Une erreur inattendue est survenue lors de la modification du tournoi.");
                 }
                 if(tournoi.ErrorCode == "InvalidTournamentStatus")
                 {
-                    return BadRequest("InvalidTournamentStatus");
+                    return BadRequest("Le statut du tournoi est invalide.");
                 }
                 if(tournoi.ErrorCode == "InvalidStatusTransition")
                 {
-                    return Conflict("InvalidStatusTransition");
+                    return Conflict("Ce changement de statut du tournoi est interdit.");
                 }
 
-                return StatusCode(500, "Unexpected error while updating tournament");
+                return StatusCode(500, "Une erreur inattendue est survenue lors de la modification du tournoi.");
             }
             return Ok(tournoi.Data);
         }
@@ -129,15 +133,15 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if (result.ErrorCode == "InvalidTournamentId")
                 {
-                    return BadRequest("InvalidTournamentId");
+                    return BadRequest("L'identifiant du tournoi est invalide.");
                 }
 
                 if (result.ErrorCode == "TournoiNotFound")
                 {
-                    return NotFound("TournoiNotFound");
+                    return NotFound("Le tournoi demandé est introuvable.");
                 }
 
-                return StatusCode(500, "Unexpected error while retrieving tournament");
+                return StatusCode(500, "Une erreur inattendue est survenue lors de la récupération du tournoi.");
             }
 
             return Ok(result.Data);
@@ -152,13 +156,13 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if(deleted.ErrorCode == "InvalidTournamentId")
                 {
-                    return BadRequest("InvalidTournamentId");
+                    return BadRequest("L'identifiant du tournoi est invalide.");
                 }
                 if(deleted.ErrorCode == "TournoiNotFound")
                 {
-                    return NotFound("TournoiNotFound");
+                    return NotFound("Le tournoi demandé est introuvable.");
                 }
-                return StatusCode(500, "Unexpected error while deleting tournament");
+                return StatusCode(500, "Une erreur inattendue est survenue lors de la suppression du tournoi.");
             }
             return Ok(deleted.Data);
         }

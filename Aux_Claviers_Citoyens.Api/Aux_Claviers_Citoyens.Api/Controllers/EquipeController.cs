@@ -32,9 +32,9 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
                 }
                 if(equipes.ErrorCode == "TournoiNotFound")
                 {
-                    return NotFound("Le tournoi demandé est introuvable");
+                    return NotFound("Le tournoi demandé est introuvable.");
                 }
-                return StatusCode(500, "Une erreur inattendue est survenue lors de la récupération des équipes");
+                return StatusCode(500, "Une erreur inattendue est survenue lors de la récupération des équipes.");
             }
             return Ok(equipes.Data);
 
@@ -47,21 +47,21 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if(equpeDetail.ErrorCode == "InvalidTournamentId")
                 {
-                    return BadRequest("L'identifiant du tournoi est invalide");
+                    return BadRequest("L'identifiant du tournoi est invalide.");
                 }
                 if(equpeDetail.ErrorCode == "InvalidEquipeId")
                 {
-                    return BadRequest("L'identifiant de l'équipe est invalide");
+                    return BadRequest("L'identifiant de l'équipe est invalide.");
                 }
                 if(equpeDetail.ErrorCode == "TournoiNotFound")
                 {
-                    return NotFound("Le tournoi demandé est introuvable");
+                    return NotFound("Le tournoi demandé est introuvable.");
                 }
                 if(equpeDetail.ErrorCode == "EquipeNotFound")
                 {
-                    return NotFound("L'équipe demandée est introuvable dans ce tournoi");
+                    return NotFound("L'équipe demandée est introuvable dans ce tournoi.");
                 }
-                return StatusCode(500, "Une erreur inattendue est survenue lors de la récupération de l'équipe");
+                return StatusCode(500, "Une erreur inattendue est survenue lors de la récupération de l'équipe.");
             }
             return Ok(equpeDetail.Data);
         }
@@ -74,41 +74,41 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if(equipeCreate.ErrorCode == "InvalidTournamentId")
                 {
-                    return BadRequest("L'identifiant du tournoi est invalide");
+                    return BadRequest("L'identifiant du tournoi est invalide.");
                 }
                 if(equipeCreate.ErrorCode == "EmptyEquipeName")
                 {
-                    return BadRequest("Le nom de l'équipe ne peut pas être vide");
+                    return BadRequest("Le nom de l'équipe ne peut pas être vide.");
                 }
                 if(equipeCreate.ErrorCode == "EquipeNameTooLong")
                 {
-                    return BadRequest("Le nom de l'équipe ne doit pas dépasser 50 caractères");
+                    return BadRequest("Le nom de l'équipe ne doit pas dépasser 50 caractères.");
                 }
                 if(equipeCreate.ErrorCode == "EmptyImage")
                 {
-                    return BadRequest("L'URL de l'image ne peut pas être vide");
+                    return BadRequest("L'URL de l'image ne peut pas être vide.");
                 }
                 if(equipeCreate.ErrorCode == "ImageTooLong")
                 {
-                    return BadRequest("L'URL de l'image ne doit pas dépasser 256 caractères");
+                    return BadRequest("L'URL de l'image ne doit pas dépasser 256 caractères.");
                 }
                 if(equipeCreate.ErrorCode == "TournoiNotFound")
                 {
-                    return NotFound("Le tournoi demandé est introuvable");
+                    return NotFound("Le tournoi demandé est introuvable.");
                 }
                 if(equipeCreate.ErrorCode =="TournamentRegistrationClosed")
                 {
-                    return Conflict("Les inscriptions à ce tournoi sont fermées");
+                    return Conflict("Les inscriptions à ce tournoi sont fermées.");
                 }
                 if(equipeCreate.ErrorCode == "EquipeNameExists")
                 {
-                    return Conflict("Une équipe porte déjà ce nom dans ce tournoi");
+                    return Conflict("Une équipe porte déjà ce nom dans ce tournoi.");
                 }
                 if(equipeCreate.ErrorCode == "TournamentCapacityReached")
                 {
-                    return Conflict("	Le nombre maximal d'équipes autorisées est atteint");
+                    return Conflict("Le nombre maximal d'équipes autorisées dans ce tournoi est atteint.");
                 }
-                return StatusCode(500, "Une erreur inattendue est survenue lors de la création de l'équipe");
+                return StatusCode(500, "Une erreur inattendue est survenue lors de la création de l'équipe.");
             }
             return Created(
                 $"/api/tournois/{equipeCreate.Data!.Id_tournoi}/equipes/{equipeCreate.Data!.Id_equipe}",
@@ -125,37 +125,37 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if(updateEquipe.ErrorCode =="InvalidTournamentId")
                 {
-                    return BadRequest("L'identifiant du tournoi est invalide");
+                    return BadRequest("L'identifiant du tournoi est invalide.");
                 }
                 if(updateEquipe.ErrorCode =="InvalidEquipeId")
                 {
-                    return BadRequest("L'identifiant de l'équipe est invalide");
+                    return BadRequest("L'identifiant de l'équipe est invalide.");
                 }
                 if(updateEquipe.ErrorCode =="NoFieldsToUpdate")
                 {
-                    return BadRequest("Le nouveau nom de l'équipe doit être renseigné");
+                    return BadRequest("Le nouveau nom de l'équipe doit être renseigné.");
                 }
                 if(updateEquipe.ErrorCode =="EmptyEquipeName")
                 {
-                    return BadRequest("Le nom de l'équipe ne peut pas être vide");
+                    return BadRequest("Le nom de l'équipe ne peut pas être vide.");
                 }
                 if(updateEquipe.ErrorCode =="EquipeNameTooLong")
                 {
-                    return BadRequest("Le nom de l'équipe ne doit pas dépasser 50 caractères");
+                    return BadRequest("Le nom de l'équipe ne doit pas dépasser 50 caractères.");
                 }
                 if(updateEquipe.ErrorCode =="TournoiNotFound")
                 {
-                    return NotFound("Le tournoi demandé est introuvable");
+                    return NotFound("Le tournoi demandé est introuvable.");
                 }
                 if(updateEquipe.ErrorCode =="EquipeNotFound")
                 {
-                    return NotFound("L'équipe demandée est introuvable dans ce tournoi");
+                    return NotFound("L'équipe demandée est introuvable dans ce tournoi.");
                 }
                 if(updateEquipe.ErrorCode =="EquipeNameExists")
                 {
-                    return Conflict("Une autre équipe porte déjà ce nom dans ce tournoi");
+                    return Conflict("Une autre équipe porte déjà ce nom dans ce tournoi.");
                 }
-                return StatusCode(500, "Une erreur inattendue est survenue lors de la modification de l'équipe");
+                return StatusCode(500, "Une erreur inattendue est survenue lors de la modification de l'équipe.");
             }
             return Ok(updateEquipe.Data);
         }
@@ -169,25 +169,25 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if(deleteEquipe.ErrorCode == "InvalidTournamentId")
                 {
-                    return BadRequest("L'identifiant du tournoi est invalide");
+                    return BadRequest("L'identifiant du tournoi est invalide.");
                 }
                 if(deleteEquipe.ErrorCode == "InvalidEquipeId")
                 {
-                    return BadRequest("L'identifiant de l'équipe est invalide");
+                    return BadRequest("L'identifiant de l'équipe est invalide.");
                 }
                 if(deleteEquipe.ErrorCode == "TournoiNotFound")
                 {
-                    return NotFound("Le tournoi demandé est introuvable");
+                    return NotFound("Le tournoi demandé est introuvable.");
                 }
                 if(deleteEquipe.ErrorCode == "EquipeNotFound")
                 {
-                    return NotFound("L'équipe demandée est introuvable dans ce tournoi");
+                    return NotFound("L'équipe demandée est introuvable dans ce tournoi.");
                 }
                 if(deleteEquipe.ErrorCode == "EquipeUsedByMatchs")
                 {
-                    return Conflict("Impossible de supprimer cette équipe, car elle est associée à un ou plusieurs matchs");
+                    return Conflict("Impossible de supprimer cette équipe, car elle est associée à un ou plusieurs matchs.");
                 }
-                return StatusCode(500, "Une erreur inattendue est survenue lors de la suppression de l'équipe");
+                return StatusCode(500, "Une erreur inattendue est survenue lors de la suppression de l'équipe.");
             }
             return Ok("L'équipe a été supprimée avec succès");
         }
@@ -201,33 +201,33 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if(addJoueur.ErrorCode == "InvalidTournamentId")
                 {
-                    return BadRequest("L'identifiant du tournoi est invalide");
+                    return BadRequest("L'identifiant du tournoi est invalide.");
                 }
                 if(addJoueur.ErrorCode == "InvalidEquipeId")
                 {
-                    return BadRequest("L'identifiant de l'équipe est invalide");
+                    return BadRequest("L'identifiant de l'équipe est invalide.");
                 }
                 if(addJoueur.ErrorCode == "InvalidJoueurId")
                 {
-                    return BadRequest("L'identifiant du joueur est invalide");
+                    return BadRequest("L'identifiant du joueur est invalide.");
                 }
                 if(addJoueur.ErrorCode == "TournoiNotFound")
                 {
-                    return NotFound("Le tournoi demandé est introuvable");
+                    return NotFound("Le tournoi demandé est introuvable.");
                 }
                 if(addJoueur.ErrorCode == "EquipeNotFound")
                 {
-                    return NotFound("L'équipe demandée est introuvable dans ce tournoi");
+                    return NotFound("L'équipe demandée est introuvable dans ce tournoi.");
                 }
                 if(addJoueur.ErrorCode == "JoueurNotFound")
                 {
-                    return NotFound("Le joueur demandé est introuvable");
+                    return NotFound("Le joueur demandé est introuvable.");
                 }
                 if(addJoueur.ErrorCode == "JoueurAlreadyRegisteredInTournoi")
                 {
-                    return Conflict("	Ce joueur appartient déjà à une équipe dans ce tournoi");
+                    return Conflict("Ce joueur appartient déjà à une équipe dans ce tournoi.");
                 }
-                return StatusCode(500, "Une erreur inattendue est survenue lors de l'ajout du joueur à l'équipe");
+                return StatusCode(500, "Une erreur inattendue est survenue lors de l'ajout du joueur à l'équipe.");
             }
             return Ok(addJoueur.Data);
         }
@@ -241,34 +241,34 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if(removeJoueur.ErrorCode == "InvalidTournamentId")
                 {
-                    return BadRequest("L'identifiant du tournoi est invalide");
+                    return BadRequest("L'identifiant du tournoi est invalide.");
                 }
                 if(removeJoueur.ErrorCode == "InvalidEquipeId")
                 {
-                    return BadRequest("L'identifiant de l'équipe est invalide");
+                    return BadRequest("L'identifiant de l'équipe est invalide.");
                 }
                 if(removeJoueur.ErrorCode == "InvalidJoueurId")
                 {
-                    return BadRequest("L'identifiant du joueur est invalide");
+                    return BadRequest("L'identifiant du joueur est invalide.");
                 }
                 if(removeJoueur.ErrorCode == "TournoiNotFound")
                 {
-                    return NotFound("Le tournoi demandé est introuvable");
+                    return NotFound("Le tournoi demandé est introuvable.");
                 }
                 if(removeJoueur.ErrorCode == "EquipeNotFound")
                 {
-                    return NotFound("L'équipe demandée est introuvable dans ce tournoi");
+                    return NotFound("L'équipe demandée est introuvable dans ce tournoi.");
                 }
                 if(removeJoueur.ErrorCode == "JoueurNotFound")
                 {
-                    return NotFound("Le joueur demandé est introuvable");
+                    return NotFound("Le joueur demandé est introuvable.");
                 }
                 if(removeJoueur.ErrorCode == "JoueurNotInEquipe")
                 {
-                    return NotFound("Ce joueur n'appartient pas à cette équipe");
+                    return NotFound("Ce joueur n'appartient pas à cette équipe.");
                 }
                 
-                return StatusCode(500, "Une erreur inattendue est survenue lors du retrait du joueur de l'équipe");
+                return StatusCode(500, "Une erreur inattendue est survenue lors du retrait du joueur de l'équipe.");
             }
             return Ok(removeJoueur.Data);
         }

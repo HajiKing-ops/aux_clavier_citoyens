@@ -40,14 +40,14 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             var pwd = request.pwd;
             var nom = request.nom;
 
-            if (!ValidationField(nom,pwd,email))
+            if (string.IsNullOrWhiteSpace(nom) || string.IsNullOrWhiteSpace(pwd) || string.IsNullOrWhiteSpace(email))
             {
-                return BadRequest("Fields are invalid");
+                return BadRequest("Le nom, l'adresse e-mail et le mot de passe sont obligatoires.");
 
             }
-            if(!ValidationPwd(pwd))
+            if(pwd.Length < 8 || pwd.Length > 48)
             {
-                return BadRequest("Invalid pwd");
+                return BadRequest("Le mot de passe doit comporter entre 8 et 48 caractères.");
             }
             
             
@@ -63,9 +63,10 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if (respond.ErrorCode  == "EmailAlreadyExists")
                 {
-                    return Conflict("Email already exists try another one");
+                    return Conflict("Cette adresse e-mail est déjà utilisée.");
                 }
-                return BadRequest();
+                var lengthMessage = GetProfileLengthMessage(respond.ErrorCode);
+                return lengthMessage == null ? BadRequest() : BadRequest(lengthMessage);
             }
             
             return StatusCode(201,respond.Data);
@@ -77,7 +78,7 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             var user = _currentUserService.GetCurrentUser(User);
             if (!user.IsSuccess)
             {
-                return Unauthorized(user.ErrorCode);
+                return Unauthorized("L'identité de l'utilisateur n'a pas pu être vérifiée.");
             }
             var idUtilisateur = user.Data!.UserId;
             var email = request.email;
@@ -90,21 +91,22 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if(query.ErrorCode == "UserNotFound")
                 {
-                    return BadRequest("User Not found");
+                    return NotFound("L'utilisateur demandé est introuvable.");
                 }
                 if(query.ErrorCode == "InvalidPassword")
                 {
-                    return BadRequest("invalid password");
+                    return BadRequest("Le mot de passe doit comporter entre 8 et 48 caractères et contenir au moins un caractère autre qu'un espace.");
                 }
                 if(query.ErrorCode == "EmailAlreadyExists")
                 {
-                    return Conflict("Email already exists try another one");
+                    return Conflict("Cette adresse e-mail est déjà utilisée.");
                 }
                 if(query.ErrorCode == "InvalidInput")
                 {
-                    return BadRequest("At least one field must be provided");    
+                    return BadRequest("Au moins un champ doit être renseigné pour effectuer la modification.");    
                 }
-                return BadRequest();
+                var lengthMessage = GetProfileLengthMessage(query.ErrorCode);
+                return lengthMessage == null ? BadRequest() : BadRequest(lengthMessage);
             }
             return Ok(query.Data);
         }
@@ -116,18 +118,18 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             var user = _currentUserService.GetCurrentUser(User);
             if (!user.IsSuccess)
             {
-                return Unauthorized(user.ErrorCode);
+                return Unauthorized("L'identité de l'utilisateur n'a pas pu être vérifiée.");
             }
             var idUtilisateur = user.Data!.UserId;
 
             var utilisateur = await _utilisateurService.GetUtilisateurByIdAsync(idUtilisateur);
             if(utilisateur.ErrorCode == "invalidId")
             {
-                return  BadRequest("invald Id");
+                return  BadRequest("L'identifiant de l'utilisateur est invalide.");
             }
             if(utilisateur.ErrorCode == "UserNotFound")
             {
-                return NotFound("user not found");
+                return NotFound("L'utilisateur demandé est introuvable.");
             }
             return Ok(utilisateur.Data);
 
@@ -142,11 +144,11 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             var utilisateur = await _utilisateurService.GetUtilisateurByIdAsync(id);
             if(utilisateur.ErrorCode == "invalidId")
             {
-                return  BadRequest("invald Id");
+                return  BadRequest("L'identifiant de l'utilisateur est invalide.");
             }
             if(utilisateur.ErrorCode == "UserNotFound")
             {
-                return NotFound("user not found");
+                return NotFound("L'utilisateur demandé est introuvable.");
             }
             return Ok(utilisateur.Data);
         }
@@ -157,22 +159,14 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
 
 
 
-        private bool ValidationField(string nom, string pwd, string email)
+        private static string? GetProfileLengthMessage(string? errorCode)
         {
-            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(pwd) || string.IsNullOrWhiteSpace(nom))
+            return errorCode switch
             {
-                return false;
-
-            }
-            return true;
-        }
-        private bool ValidationPwd(string pwd)
-        {
-            if (pwd.Length < 8 || pwd.Length > 48)
-            {
-                return false;
-            }
-            return true;
+                "EmailTooLong" => $"L'adresse e-mail ne doit pas dépasser {Utilisateur.MaxEmailLength} caractères.",
+                "UserNameTooLong" => $"Le nom de l'utilisateur ne doit pas dépasser {Utilisateur.MaxNameLength} caractères.",
+                _ => null
+            };
         }
 
 

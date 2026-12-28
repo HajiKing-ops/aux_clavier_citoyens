@@ -17,6 +17,12 @@ namespace Aux_Claviers_Citoyens.Api.Services
         
         public async Task<ServiceResult<UtilisateurResponseDto>> CreateUtilisateurAsync(CreateUtilisateurDto request)
         {
+            var lengthError = GetProfileLengthError(request.email, request.nom);
+            if (lengthError != null)
+            {
+                return new ServiceResult<UtilisateurResponseDto> { ErrorCode = lengthError };
+            }
+
             var emailExist =  await _utilisateurRepository.CheckUtilisateurAsync(request.email!);
            
             if(emailExist)
@@ -34,7 +40,8 @@ namespace Aux_Claviers_Citoyens.Api.Services
             {
               nom = request.nom,
               Pwd = pwdHash,
-              email = request.email  
+              email = request.email,
+              role = "Visiteur"
             };
             
             var added = await _utilisateurRepository.AddUtilisateurAsync(query);
@@ -63,6 +70,12 @@ namespace Aux_Claviers_Citoyens.Api.Services
                     ErrorCode ="InvalidInput"
                 };
             }
+            var lengthError = GetProfileLengthError(request.email, request.nom);
+            if (lengthError != null)
+            {
+                return new ServiceResult<UtilisateurResponseDto> { ErrorCode = lengthError };
+            }
+
             var utilisateurExits = await _utilisateurRepository.CheckUtilisateurAsyncByID(idUtilisateur);
             if(utilisateurExits == null)
             {
@@ -135,6 +148,21 @@ namespace Aux_Claviers_Citoyens.Api.Services
             };
 
 
+        }
+
+        private static string? GetProfileLengthError(string? email, string? nom)
+        {
+            if (email?.Trim().Length > Utilisateur.MaxEmailLength)
+            {
+                return "EmailTooLong";
+            }
+
+            if (nom?.Trim().Length > Utilisateur.MaxNameLength)
+            {
+                return "UserNameTooLong";
+            }
+
+            return null;
         }
 
         public async Task<ServiceResult<UtilisateurResponseDto>> GetUtilisateurByIdAsync(int id)

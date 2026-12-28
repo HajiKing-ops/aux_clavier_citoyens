@@ -222,7 +222,7 @@ namespace Aux_Claviers_Citoyens.Api.Services
             {
                 joueur.pseudo = request.pseudo;
             }
-            await _joueurRepository.UpdateJoueurAsync(joueur);
+            await _joueurRepository.SaveChangesAsync();
             return new ServiceResult<JoueurResponseDto>
             {
               IsSuccess = true,

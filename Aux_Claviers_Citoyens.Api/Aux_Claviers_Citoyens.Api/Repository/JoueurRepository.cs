@@ -40,9 +40,8 @@ namespace Aux_Claviers_Citoyens.Api.Repository
         {
             return await _context.Joueurs.AnyAsync(j=> j.Id_joueurs != idJoueur && j.pseudo == pseudo);
         }
-        public async Task UpdateJoueurAsync(Joueurs request)
+        public async Task SaveChangesAsync()
         {
-            _context.Joueurs.Add(request);
             await _context.SaveChangesAsync();
         }
         public async Task<bool> IsJoueurUsedByEquipesAsync(int idJoueur)

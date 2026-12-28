@@ -77,6 +77,11 @@ namespace Aux_Claviers_Citoyens.Api.Services
             // 2. Retrieve the selected game before insertion to verify its existence
             //    and reuse its title in the response.
 
+            if (!Guid.TryParse(request.Id_jeu, out _))
+            {
+                return new ServiceResult<TournoiResponseDto> { ErrorCode = "InvalidGameId" };
+            }
+
             var jeu = await _tournoiRepository.GetJeuByIdAsync(request.Id_jeu);
 
             // Reject an unknown game.

@@ -32,13 +32,13 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if(joueur.ErrorCode == "InvalidJoueurId")
                 {
-                    return BadRequest("L'identifiant du joueur est invalide");
+                    return BadRequest("L'identifiant du joueur est invalide.");
                 }
                 if(joueur.ErrorCode == "JoueurNotFound")
                 {
-                    return NotFound("Le joueur demandé est introuvable");
+                    return NotFound("Le joueur demandé est introuvable.");
                 }
-                return StatusCode(500,"Unexpected error while retrieving joueur");
+                return StatusCode(500,"Une erreur inattendue est survenue lors de la récupération du joueur.");
 
             }
             return Ok(joueur.Data);
@@ -52,21 +52,21 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if(joueur.ErrorCode == "EmptyPseudo")
                 {
-                    return BadRequest("	Le pseudo ne peut pas être vide");
+                    return BadRequest("Le pseudonyme ne peut pas être vide.");
                 }
                 if(joueur.ErrorCode == "PseudoExists")
                 {
-                    return Conflict("Ce pseudo est déjà utilisé");
+                    return Conflict("Ce pseudonyme est déjà utilisé.");
                 }
                 if(joueur.ErrorCode == "PseudoTooLong")
                 {
-                    return BadRequest("Le pseudo ne doit pas dépasser 50 caractères");
+                    return BadRequest("Le pseudonyme ne doit pas dépasser 50 caractères.");
                 }
                 if(joueur.ErrorCode == "AvatarTooLong")
                 {
-                    return BadRequest("	L'URL de l'avatar ne doit pas dépasser 255 caractères");
+                    return BadRequest("L'URL de l'avatar ne doit pas dépasser 255 caractères.");
                 }
-                return StatusCode(500,"Unexpected error while creating joueur");
+                return StatusCode(500,"Une erreur inattendue est survenue lors de la création du joueur.");
             }
             return Created(
                 $"/api/joueurs/{joueur.Data!.Id_joueurs}",
@@ -82,33 +82,33 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if(joueur.ErrorCode == "InvalidJoueurId")
                 {
-                    return BadRequest("L'identifiant du joueur est invalide");
+                    return BadRequest("L'identifiant du joueur est invalide.");
                 }
                 if(joueur.ErrorCode == "EmptyPseudo")
                 {
-                    return BadRequest("	Le pseudo ne peut pas être vide");
+                    return BadRequest("Le pseudonyme ne peut pas être vide.");
                 }
                 if(joueur.ErrorCode == "JoueurNotFound")
                 {
-                   return NotFound("Le joueur demandé est introuvable"); 
+                   return NotFound("Le joueur demandé est introuvable."); 
                 }
                 if(joueur.ErrorCode == "NoFieldsToUpdate")
                 {
-                    return BadRequest("Au moins un champ doit être renseigné pour effectuer la modification");
+                    return BadRequest("Au moins un champ doit être renseigné pour effectuer la modification.");
                 }
                 if(joueur.ErrorCode == "PseudoTooLong")
                 {
-                    return BadRequest("Le pseudo ne doit pas dépasser 50 caractères");
+                    return BadRequest("Le pseudonyme ne doit pas dépasser 50 caractères.");
                 }
                 if(joueur.ErrorCode == "PseudoExists")
                 {
-                    return Conflict("Ce pseudo est déjà utilisé");
+                    return Conflict("Ce pseudonyme est déjà utilisé.");
                 }
                 if(joueur.ErrorCode == "AvatarTooLong")
                 {
-                    return BadRequest("	L'URL de l'avatar ne doit pas dépasser 255 caractères");
+                    return BadRequest("L'URL de l'avatar ne doit pas dépasser 255 caractères.");
                 }
-                return StatusCode(500,"Unexpected error while modifing  joueur");
+                return StatusCode(500,"Une erreur inattendue est survenue lors de la modification du joueur.");
             }
             return Ok(joueur.Data);
         }
@@ -122,17 +122,17 @@ namespace Aux_Claviers_Citoyens.Api.Controllers
             {
                 if(deleteJoueur.ErrorCode == "InvalidJoueurId")
                 {
-                    return BadRequest("	L'identifiant du joueur est invalide");
+                    return BadRequest("L'identifiant du joueur est invalide.");
                 }
                 if(deleteJoueur.ErrorCode == "JoueurNotFound")
                 {
-                    return NotFound("Le joueur demandé est introuvable");
+                    return NotFound("Le joueur demandé est introuvable.");
                 }
                 if(deleteJoueur.ErrorCode == "JoueurBelongsToTeam")
                 {
-                    return Conflict("Impossible de supprimer ce joueur, car il appartient à une ou plusieurs équipes");
+                    return Conflict("Impossible de supprimer ce joueur, car il appartient à une ou plusieurs équipes.");
                 }
-                return StatusCode(500,"Une erreur inattendue est survenue lors de la suppression du joueur");
+                return StatusCode(500,"Une erreur inattendue est survenue lors de la suppression du joueur.");
             }
             return NoContent();
         }
