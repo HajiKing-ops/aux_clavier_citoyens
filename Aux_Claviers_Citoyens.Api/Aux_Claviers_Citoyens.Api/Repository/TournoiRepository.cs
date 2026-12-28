@@ -33,7 +33,7 @@ namespace Aux_Claviers_Citoyens.Api.Repository
                                   nombre_equipes_max = tournoi.nombre_equipes_max
                                 
                                 };
-            return  await query.ToListAsync();;
+            return  await query.ToListAsync();
         }
         public async Task<TournoiAvecJeu?> GetTournoiByIdAsync(string idTournoi)
         {
