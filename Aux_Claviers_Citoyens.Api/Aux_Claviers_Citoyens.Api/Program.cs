@@ -110,7 +110,10 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
+if (app.Configuration.GetValue("Deployment:UseHttpsRedirection", true))
+{
+    app.UseHttpsRedirection();
+}
 app.UseCors("AllowFlutterWeb"); // Apply CORS before authentication
 
 app.UseAuthentication(); //  Validate the JWT from the AccessToken cookie
