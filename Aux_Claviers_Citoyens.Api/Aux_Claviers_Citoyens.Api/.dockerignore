@@ -1,0 +1,17 @@
+bin/
+obj/
+**/bin/
+**/obj/
+.vs/
+.vscode/
+.git/
+.env*
+**/.env*
+**/appsettings*.json
+**/launchSettings.json
+**/*.user
+**/*.http
+**/*.sql
+**/*.sql.*
+**/*.mysql
+**/*.mysql.*

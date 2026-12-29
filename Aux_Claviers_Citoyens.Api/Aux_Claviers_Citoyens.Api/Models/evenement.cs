@@ -13,8 +13,5 @@ namespace Aux_Claviers_Citoyens.Api.Models
         [Column("libelle")]
         [MaxLength(50)]
         public string? libelle { get; set; }
-
-        [Column("evenement_point_jeu")]
-        public int evenement_point_jeu { get; set; }
     }
 }

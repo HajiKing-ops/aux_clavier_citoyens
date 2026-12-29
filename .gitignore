@@ -1,6 +1,19 @@
 #VS code settings
 .vscode/
 .vs/
-.env
+**/.env
+!/.env
 obj/
 bin/
+
+.env.local
+.env.*.local
+__pycache__/
+*.mysql
+*.mysql.*
+[Bb]ackup*.sql
+[Bb]ackup*.sql.*
+[Dd]ump*.sql
+[Dd]ump*.sql.*
+/backups/
+/database/backups/

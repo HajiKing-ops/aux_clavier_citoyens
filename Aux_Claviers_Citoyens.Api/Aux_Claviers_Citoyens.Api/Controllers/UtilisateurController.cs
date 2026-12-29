@@ -1,14 +1,15 @@
-﻿using Aux_Claviers_Citoyens.Api.Data;
-using Aux_Claviers_Citoyens.Api.DTOs;
+﻿using Aux_Claviers_Citoyens.Api.DTOs;
 using Aux_Claviers_Citoyens.Api.Helpers;
 using Aux_Claviers_Citoyens.Api.Models;
+using Aux_Claviers_Citoyens.Api.Interface;
 using Aux_Claviers_Citoyens.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Owin.Security.Provider;
 
 
-namespace PFMPManager.Api.Controllers
+namespace Aux_Claviers_Citoyens.Api.Controllers
 {
     [ApiController] // Enables model validation and smart binding 
 
@@ -16,97 +17,156 @@ namespace PFMPManager.Api.Controllers
 
     public class UtilisateurController : ControllerBase
     {
-        private readonly AppDbContext _context;
         private readonly ICurrentUserService _currentUserService;
+        private readonly IUtilisateurRepository _utilisateurRepository;
+        private readonly IUtilisateurService _utilisateurService;
 
-        //DI container injects AppDbContext registered om program.cs
-        public UtilisateurController(AppDbContext context, ICurrentUserService currentUserService)
+        
+        public UtilisateurController( ICurrentUserService currentUserService, IUtilisateurRepository utilisateurRepository, IUtilisateurService utilisateurService)
         {
-            _context = context;
+            _utilisateurService = utilisateurService;
             _currentUserService = currentUserService;
+            _utilisateurRepository = utilisateurRepository;
 
         }
 
-        //[Authorize(Roles = "Administrateur")]
+        [Authorize(Roles = "Administrateur")]
         [HttpPost]
         public async Task<IActionResult> CreateUtilisateur(CreateUtilisateurDto request)
         {
             
-         
-
-            var login = request.login;
+            var email = request.email;
 
             var pwd = request.pwd;
             var nom = request.nom;
 
-            if (string.IsNullOrWhiteSpace(login) || string.IsNullOrWhiteSpace(pwd) || string.IsNullOrWhiteSpace(nom))
+            if (string.IsNullOrWhiteSpace(nom) || string.IsNullOrWhiteSpace(pwd) || string.IsNullOrWhiteSpace(email))
             {
-                return BadRequest();
+                return BadRequest("Le nom, l'adresse e-mail et le mot de passe sont obligatoires.");
 
             }
-
-            var pwdHash = PasswordHelper.HashPassword(request.pwd!);
-
-            var query = new Utilisateur
+            if(pwd.Length < 8 || pwd.Length > 48)
             {
-                Login = login,
-                Pwd = pwdHash,
-                nom = nom
-            };
+                return BadRequest("Le mot de passe doit comporter entre 8 et 48 caractères.");
+            }
+            
+            
 
-            _context.Utilisateur.Add(query);
-            await _context.SaveChangesAsync();
-
-            var create = new CreateUtilisateurDto
+            var query = new CreateUtilisateurDto
             {
-                login = query.Login,
-                id = query.Id,
-
+                email = email.Trim(),
+                pwd = pwd,
+                nom = nom.Trim()
             };
-            return Ok(create);
+            var respond = await _utilisateurService.CreateUtilisateurAsync(query);
+            if(!respond.IsSuccess)
+            {
+                if (respond.ErrorCode  == "EmailAlreadyExists")
+                {
+                    return Conflict("Cette adresse e-mail est déjà utilisée.");
+                }
+                var lengthMessage = GetProfileLengthMessage(respond.ErrorCode);
+                return lengthMessage == null ? BadRequest() : BadRequest(lengthMessage);
+            }
+            
+            return StatusCode(201,respond.Data);
         }
-
+        [Authorize]
         [HttpPut("update")]
-        public async Task<IActionResult> UpdateUtilisateur(UpdateUtilisateur request)
+        public async Task<IActionResult> UpdateUtilisateur(UpdateUtilisateurDto request)
         {
             var user = _currentUserService.GetCurrentUser(User);
-            if (!user.Success)
+            if (!user.IsSuccess)
             {
-                return Unauthorized(user.ErrorMessage);
+                return Unauthorized("L'identité de l'utilisateur n'a pas pu être vérifiée.");
             }
-            var idUtilisateur = user.UserId;
-
-            var login = request.login;
+            var idUtilisateur = user.Data!.UserId;
+            var email = request.email;
             var pwd = request.pwd;
             var nom = request.nom;
 
-            if (string.IsNullOrWhiteSpace(login) || string.IsNullOrWhiteSpace(pwd) || string.IsNullOrWhiteSpace(nom))
+            
+            var query = await _utilisateurService.UpdateUtilisateurAsync(request, idUtilisateur);
+            if(!query.IsSuccess)
             {
-                return BadRequest();
-
+                if(query.ErrorCode == "UserNotFound")
+                {
+                    return NotFound("L'utilisateur demandé est introuvable.");
+                }
+                if(query.ErrorCode == "InvalidPassword")
+                {
+                    return BadRequest("Le mot de passe doit comporter entre 8 et 48 caractères et contenir au moins un caractère autre qu'un espace.");
+                }
+                if(query.ErrorCode == "EmailAlreadyExists")
+                {
+                    return Conflict("Cette adresse e-mail est déjà utilisée.");
+                }
+                if(query.ErrorCode == "InvalidInput")
+                {
+                    return BadRequest("Au moins un champ doit être renseigné pour effectuer la modification.");    
+                }
+                var lengthMessage = GetProfileLengthMessage(query.ErrorCode);
+                return lengthMessage == null ? BadRequest() : BadRequest(lengthMessage);
             }
-            if (pwd.Length < 8 || pwd.Length > 48)
+            return Ok(query.Data);
+        }
+        
+        [Authorize]
+        [HttpGet("me")]
+        public  async Task<IActionResult> CurrentUtilisateur()
+        {
+            var user = _currentUserService.GetCurrentUser(User);
+            if (!user.IsSuccess)
             {
-                return BadRequest("mdp il faut etre entre 8 et 48");
+                return Unauthorized("L'identité de l'utilisateur n'a pas pu être vérifiée.");
             }
-            var pwdHash = PasswordHelper.HashPassword(request.pwd!);
+            var idUtilisateur = user.Data!.UserId;
 
-            var query = await _context.Utilisateur.AsNoTracking().FirstOrDefaultAsync(u=> u.Id == idUtilisateur);
-            if(query == null)
+            var utilisateur = await _utilisateurService.GetUtilisateurByIdAsync(idUtilisateur);
+            if(utilisateur.ErrorCode == "invalidId")
             {
-                return BadRequest();
+                return  BadRequest("L'identifiant de l'utilisateur est invalide.");
             }
-            query.Login = login;
-            query.nom = nom;
-            query.Pwd = pwdHash;
-            await _context.SaveChangesAsync();
-
-            var update = new CreateUtilisateurDto
+            if(utilisateur.ErrorCode == "UserNotFound")
             {
-                login = login,
-                nom = nom,
+                return NotFound("L'utilisateur demandé est introuvable.");
+            }
+            return Ok(utilisateur.Data);
+
+        }
+
+        [Authorize]
+        [HttpGet("{id}")]
+
+        public async Task<IActionResult> FindUtilisateurById(int id)
+        {
+
+            var utilisateur = await _utilisateurService.GetUtilisateurByIdAsync(id);
+            if(utilisateur.ErrorCode == "invalidId")
+            {
+                return  BadRequest("L'identifiant de l'utilisateur est invalide.");
+            }
+            if(utilisateur.ErrorCode == "UserNotFound")
+            {
+                return NotFound("L'utilisateur demandé est introuvable.");
+            }
+            return Ok(utilisateur.Data);
+        }
+
+
+
+
+
+
+
+        private static string? GetProfileLengthMessage(string? errorCode)
+        {
+            return errorCode switch
+            {
+                "EmailTooLong" => $"L'adresse e-mail ne doit pas dépasser {Utilisateur.MaxEmailLength} caractères.",
+                "UserNameTooLong" => $"Le nom de l'utilisateur ne doit pas dépasser {Utilisateur.MaxNameLength} caractères.",
+                _ => null
             };
-            return Ok(update);
         }
 
 

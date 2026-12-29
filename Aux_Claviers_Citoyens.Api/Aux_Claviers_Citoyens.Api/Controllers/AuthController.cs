@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.AspNetCore.Mvc;
 using Aux_Claviers_Citoyens.Api.Data;
+using Aux_Claviers_Citoyens.Api.Interface;
 using Aux_Claviers_Citoyens.Api.DTOs;
 using Aux_Claviers_Citoyens.Api.Helpers;
 using Aux_Claviers_Citoyens.Api.Models;
@@ -31,17 +32,17 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequestDto request)
     {
-        var loginFromFlutter = request.Login;
+        var emailFromFlutter = request.Email;
         var pwdFromFlutter = request.Pwd;
 
         //Validate required login fileds
-        if (string.IsNullOrWhiteSpace(loginFromFlutter) || string.IsNullOrWhiteSpace(pwdFromFlutter))
+        if (string.IsNullOrWhiteSpace(emailFromFlutter) || string.IsNullOrWhiteSpace(pwdFromFlutter))
         {
             return BadRequest();
         }
-        //find user wiht login
+        //find user with login
         var user = await _context.Utilisateur
-            .FirstOrDefaultAsync(u => u.Login == loginFromFlutter);
+            .FirstOrDefaultAsync(u => u.email == emailFromFlutter);
         //valid
         if (user == null)
         {
@@ -65,11 +66,11 @@ public class AuthController : ControllerBase
 
         if (string.IsNullOrWhiteSpace(role))
         {
-            return NotFound("Role not found");
+            return NotFound("Aucun rôle valide n'est associé à ce compte.");
         }
         var tokenFamilyId = Guid.NewGuid().ToString(); // create a new refresh token family identifier 
 
-        var (refreshTokenHash, accessToken, refreshToken) = JwtHelper.CreateTokens(_configuration, user.Id, role, user.Login!); // Create access and refresh tokens for the authenticated user
+        var (refreshTokenHash, accessToken, refreshToken) = JwtHelper.CreateTokens(_configuration, user.Id, role, user.email!); // Create access and refresh tokens for the authenticated user
 
         // Store authentication values in HttpOnly cookies
         StoreAccessTokenCookie(accessToken);
@@ -93,7 +94,7 @@ public class AuthController : ControllerBase
         var response = new LoginResponseDto
         {
            Id = user.Id,
-           Login = user.Login ?? string.Empty,
+           Email = user.email ?? string.Empty,
            Role = role,
         };
 
@@ -110,7 +111,7 @@ public class AuthController : ControllerBase
 
         if (string.IsNullOrWhiteSpace(refreshToken))
         {
-            return BadRequest("RefreshToken n'existe pas");
+            return BadRequest("Le jeton de renouvellement est manquant.");
         }
 
         var refreshTokenHash = JwtHelper.HashRefreshToken(refreshToken); // Hash before database lookup
@@ -120,13 +121,13 @@ public class AuthController : ControllerBase
 
         if (search == null)
         {
-            return Unauthorized("Le jeton n'existe pas.");
+            return Unauthorized("Le jeton de renouvellement est invalide.");
         }
 
         // Reject already revoked refresh tokens
         if (search.RevokedAt != null)
         {
-            return Unauthorized("Ce jeton a deja ete utilise ou vous etes deconnecte");
+            return Unauthorized("Le jeton de renouvellement a été révoqué.");
         }
 
         // Revoke the refresh  token and clear authentication cookies

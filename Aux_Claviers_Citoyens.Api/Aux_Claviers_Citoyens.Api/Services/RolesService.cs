@@ -1,6 +1,8 @@
 ﻿using Aux_Claviers_Citoyens.Api.Data;
+using Aux_Claviers_Citoyens.Api.Interface;
+using Aux_Claviers_Citoyens.Api.Models;
 using Microsoft.EntityFrameworkCore;
-namespace Aux_Claviers_Citoyens.Api.Service;
+namespace Aux_Claviers_Citoyens.Api.Services;
 //Resolves the application role of a user from role-specific tables
 public class RoleService : IRoleService
 {
@@ -14,18 +16,24 @@ public class RoleService : IRoleService
     // Returns the first matching role for the given user, or null if no role is found    
     public async Task<string?> GetUserRoleAsync(int idUtilisateur)
     {
-        var isJoueurs = await _context.Joueurs.AsNoTracking()
-           .AnyAsync(e => e.Id_joueurs == idUtilisateur);
-
-        if (isJoueurs)
-            return "Joueur";
-
-        var isAdmin = await _context.Administrateur.AsNoTracking()
-            .AnyAsync(r => r.Id == idUtilisateur);
-
-        if (isAdmin)
-            return "Admin"; 
+       
+        var utilisateur = await _context.Utilisateur.AsNoTracking()
+           .FirstOrDefaultAsync(e => e.Id == idUtilisateur);
+        if (utilisateur == null)
+        { 
+            return null;
+        }
+        switch (utilisateur.role)
+        {
+            case "Admin":
+                return "Administrateur";
+            case "Joueur":
+                return "Joueur";
+            case "Visiteur":
+                return "Visiteur";
+            default:
+                break;
+        }
         return null;
-
     }
 }

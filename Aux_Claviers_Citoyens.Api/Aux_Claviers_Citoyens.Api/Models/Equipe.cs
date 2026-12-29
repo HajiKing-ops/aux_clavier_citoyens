@@ -8,21 +8,22 @@ namespace Aux_Claviers_Citoyens.Api.Models
     {
         [Key]
         [Column("Id_equipe")]
-        public int Id_equipe { get; set;}
+        [MaxLength(36)]
+        public string? Id_equipe { get; set;}
 
         [Column("nom_equipe")]
         [MaxLength(50)]
         public string? nom_equipe { get; set; }
 
         [Column("url_image_equipe")]
-        [MaxLength(250)]
+        [MaxLength(256)]
         public string? url_image_equipe { get; set; }
 
         [Column("point_equipe")]
         public int point_equipe { get; set; }
 
-        [Column("Joueurs_equipe")]
-        [MaxLength(50)]
-        public string? Joueurs_equipe {  get; set; }
+        [Column("Id_tournoi")]
+        [MaxLength(36)]
+        public string? Id_tournoi {  get; set; }
     }
 }
