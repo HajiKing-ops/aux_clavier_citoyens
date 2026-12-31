@@ -11,14 +11,14 @@ namespace Aux_Claviers_Citoyens.Api.Services
     public class EquipeService : IEquipeService
     {
         private readonly IEquipeRepository _equipeRepository;
-        private readonly IJoueurRepository  _joueurRepository;
+        private readonly Aux_Claviers_Citoyens.Api.Models.JoueurModel _joueurModel;
         private readonly ITournoiRepository _tournoiRepository;
 
-        public EquipeService(IEquipeRepository equipeRepository, ITournoiRepository tournoiRepository, IJoueurRepository joueurRepository)
+        public EquipeService(IEquipeRepository equipeRepository, ITournoiRepository tournoiRepository, JoueurModel joueurModel)
         {
             _equipeRepository = equipeRepository;
             _tournoiRepository = tournoiRepository;
-            _joueurRepository = joueurRepository;
+            _joueurModel = joueurModel;
         }   
 
         public async Task<ServiceResult<List<EquipeResponseDto>>> GetEquipesByTournoiAsync(string idTournoi)
@@ -420,8 +420,8 @@ namespace Aux_Claviers_Citoyens.Api.Services
                     ErrorCode = "EquipeNotFound"
                 };
             }
-            var joueur = await _joueurRepository.GetJoueurByIdAsync(idJoueur);
-            if(joueur == null)
+            var joueur = await _joueurModel.GetJoueurByIdAsync(idJoueur);
+            if(!joueur.IsSuccess)
             {
                 return new ServiceResult<EquipeDetailsDto>
                 {
@@ -506,8 +506,8 @@ namespace Aux_Claviers_Citoyens.Api.Services
                     ErrorCode = "EquipeNotFound"
                 };
             }
-            var joueur = await _joueurRepository.GetJoueurByIdAsync(idJoueur);
-            if(joueur == null)
+            var joueur = await _joueurModel.GetJoueurByIdAsync(idJoueur);
+            if(!joueur.IsSuccess)
             {
                 return new ServiceResult<EquipeDetailsDto>
                 {

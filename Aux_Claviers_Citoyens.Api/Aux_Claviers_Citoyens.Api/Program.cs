@@ -25,12 +25,10 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // Register application services used by controllers
 builder.Services.AddScoped<AuthModel>();
 builder.Services.AddScoped<UtilisateurModel>();
+builder.Services.AddScoped<JeuModel>();
+builder.Services.AddScoped<JoueurModel>();
 builder.Services.AddScoped<ITournoiService, TournoiService>();
 builder.Services.AddScoped<ITournoiRepository, TournoiRepository>();
-builder.Services.AddScoped<IJeuRepository, JeuRepository>();
-builder.Services.AddScoped<IJeuService, JeuService>();
-builder.Services.AddScoped<IJoueurService, JoueurService>();
-builder.Services.AddScoped<	IJoueurRepository, JoueurRepository>();
 builder.Services.AddScoped<	IEquipeService, EquipeService>();
 builder.Services.AddScoped<	IEquipeRepository, EquipeRepository>();
 builder.Services.AddScoped<	IRoundService, RoundService>();
