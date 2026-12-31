@@ -1,0 +1,44 @@
+@model List<RoundResponseDto>
+@{
+    ViewData["Title"] = "Administrer les manches";
+    var idTournoi = ViewData["IdTournoi"];
+}
+<a class="back" asp-controller="AdminTournoi" asp-action="Gerer" asp-route-idTournoi="@idTournoi">← Gestion du tournoi</a>
+<h1>Manches</h1>
+<div class="management">
+    <section>
+        <h2>Manches du tournoi</h2>
+        @if (Model.Count == 0)
+        {
+            <p class="empty">Aucune manche programmée.</p>
+        }
+        <ul class="record-list">
+            @foreach (var round in Model)
+            {
+                <li>
+                    <div>
+                        <strong>Manche @round.numero_round</strong>
+                        <p class="muted">@round.matchs.Count match(s)</p>
+                    </div>
+                    <div class="actions">
+                        <a class="button button-quiet" asp-controller="AdminMatch" asp-action="Index"
+                           asp-route-idTournoi="@idTournoi" asp-route-idRound="@round.id">Gérer les matchs</a>
+                        <form asp-action="Supprimer" asp-route-idTournoi="@idTournoi" asp-route-idRound="@round.id"
+                              method="post" data-confirm="Supprimer cette manche ?">
+                            <button class="button button-danger" type="submit">Supprimer</button>
+                        </form>
+                    </div>
+                </li>
+            }
+        </ul>
+    </section>
+    <section class="panel">
+        <h2>Créer des manches</h2>
+        <form class="stack" asp-action="Creer" asp-route-idTournoi="@idTournoi" method="post">
+            <label for="numeros">Numéros des manches</label>
+            <textarea id="numeros" name="numeros" rows="3" placeholder="1, 2, 3" aria-describedby="aide-numeros" required></textarea>
+            <p id="aide-numeros" class="muted">Saisissez un ou plusieurs numéros séparés par des virgules ou des retours à la ligne.</p>
+            <button class="button" type="submit">Créer les manches</button>
+        </form>
+    </section>
+</div>

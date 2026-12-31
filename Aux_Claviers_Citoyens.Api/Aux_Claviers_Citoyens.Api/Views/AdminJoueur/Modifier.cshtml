@@ -1,0 +1,16 @@
+@model JoueurResponseDto
+@{
+    ViewData["Title"] = "Modifier le joueur";
+}
+<a class="back" asp-action="Index">← Gestion des joueurs</a>
+<section class="panel narrow">
+    <h1>Modifier le joueur</h1>
+    <form class="stack" asp-action="Modifier" asp-route-idJoueur="@Model.Id_joueurs" method="post">
+        <label asp-for="pseudo">Pseudonyme</label>
+        <input asp-for="pseudo" maxlength="50" required />
+        <label asp-for="url_avatar">URL de l’avatar (facultatif)</label>
+        <input asp-for="url_avatar" inputmode="url" maxlength="255" aria-describedby="aide-avatar" />
+        <p id="aide-avatar" class="muted">Laissez le champ vide pour retirer l’avatar.</p>
+        <button class="button" type="submit">Enregistrer</button>
+    </form>
+</section>

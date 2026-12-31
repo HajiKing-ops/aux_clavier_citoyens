@@ -18,6 +18,10 @@
                 <a asp-controller="Tournoi" asp-action="Index">Tournois</a>
                 <a asp-controller="Jeu" asp-action="Index">Jeux</a>
                 <a asp-controller="Joueur" asp-action="Index">Joueurs</a>
+                @if (User.IsInRole("Administrateur"))
+                {
+                    <a asp-controller="Admin" asp-action="Index">Administration</a>
+                }
             </nav>
             <div class="session">
                 @if (User.Identity?.IsAuthenticated == true)
@@ -48,6 +52,9 @@
     <footer class="site-footer">
         <div class="shell">Aux Claviers Citoyens <span>Gestion de tournois de jeux vidéo</span></div>
     </footer>
-    @await RenderSectionAsync("Scripts", required: false)
+    @if (User.IsInRole("Administrateur"))
+    {
+        <script src="~/js/administration.js" asp-append-version="true" defer></script>
+    }
 </body>
 </html>

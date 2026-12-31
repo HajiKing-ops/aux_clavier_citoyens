@@ -1,0 +1,82 @@
+@model RoundResponseDto
+@{
+    ViewData["Title"] = $"Matchs de la manche {Model.numero_round}";
+    var matchs = (List<MatchResponseDto>)ViewData["Matchs"]!;
+    var equipes = (List<EquipeResponseDto>)ViewData["Equipes"]!;
+}
+<a class="back" asp-controller="AdminRound" asp-action="Index" asp-route-idTournoi="@Model.Id_tournoi">← Gestion des manches</a>
+<h1>Matchs de la manche @Model.numero_round</h1>
+<section class="panel">
+    <h2>Programmer des matchs</h2>
+    @if (equipes.Count < 2)
+    {
+        <p>Pour programmer un match, <a asp-controller="AdminEquipe" asp-action="Index" asp-route-idTournoi="@Model.Id_tournoi">inscrivez au moins deux équipes</a>.</p>
+    }
+    else
+    {
+        <form class="stack" asp-action="Creer" asp-route-idTournoi="@Model.Id_tournoi" asp-route-idRound="@Model.id" method="post" data-match-form>
+            <div class="stack" data-match-rows>
+                <fieldset class="match-row" data-match-row>
+                    <legend>Match</legend>
+                    <label class="field">Numéro
+                        <input type="number" min="1" name="lignes[0].Numero" data-field="Numero" required />
+                    </label>
+                    <label class="field">Équipe 1
+                        <select name="lignes[0].Equipe1" data-field="Equipe1" required>
+                            <option value="">Choisir une équipe</option>
+                            @foreach (var equipe in equipes)
+                            {
+                                <option value="@equipe.Id_equipe">@equipe.nom_equipe</option>
+                            }
+                        </select>
+                    </label>
+                    <label class="field">Équipe 2
+                        <select name="lignes[0].Equipe2" data-field="Equipe2" required>
+                            <option value="">Choisir une équipe</option>
+                            @foreach (var equipe in equipes)
+                            {
+                                <option value="@equipe.Id_equipe">@equipe.nom_equipe</option>
+                            }
+                        </select>
+                    </label>
+                    <button class="button button-quiet" type="button" data-remove-match hidden>Retirer la ligne</button>
+                </fieldset>
+            </div>
+            <div class="actions">
+                <button class="button button-quiet" type="button" data-add-match hidden>Ajouter un autre match</button>
+                <button class="button" type="submit">Enregistrer les matchs</button>
+            </div>
+        </form>
+    }
+</section>
+<section class="section">
+    <h2>Matchs programmés</h2>
+    @if (matchs.Count == 0)
+    {
+        <p class="empty">Aucun match dans cette manche.</p>
+    }
+    <div class="cards">
+        @foreach (var match in matchs)
+        {
+            <article class="card">
+                <h3>Match @match.numeroMatch</h3>
+                @foreach (var participation in match.equipes)
+                {
+                    var equipe = equipes.Find(e => e.Id_equipe == participation.idEquipe);
+                    <form class="score-form" asp-action="Score" asp-route-idTournoi="@Model.Id_tournoi" asp-route-idMatch="@match.idMatch" method="post">
+                        <input type="hidden" name="idRound" value="@Model.id" />
+                        <input type="hidden" name="idEquipe" value="@participation.idEquipe" />
+                        <label class="field">Score de @(equipe?.nom_equipe ?? "l’équipe")
+                            <input name="score" type="number" min="0" value="@participation.score" required />
+                        </label>
+                        <button class="button button-quiet" type="submit">Enregistrer le score</button>
+                    </form>
+                }
+                <form class="section" asp-action="Supprimer" asp-route-idTournoi="@Model.Id_tournoi" asp-route-idRound="@Model.id"
+                      asp-route-idMatch="@match.idMatch" method="post" data-confirm="Supprimer ce match et ses scores ?">
+                    <button class="button button-danger" type="submit">Supprimer le match</button>
+                </form>
+            </article>
+        }
+    </div>
+</section>

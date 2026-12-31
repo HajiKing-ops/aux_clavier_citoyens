@@ -1,0 +1,51 @@
+@model TournoiResponseDto
+@{
+    ViewData["Title"] = "Gérer le tournoi";
+    var jeux = (List<JeuResponseDto>)ViewData["Jeux"]!;
+}
+<a class="back" asp-action="Index">← Gestion des tournois</a>
+<partial name="_Statut" model="Model.status_tournoi" />
+<h1>@Model.nom_tournoi</h1>
+<div class="actions">
+    <a class="button" asp-controller="AdminEquipe" asp-action="Index" asp-route-idTournoi="@Model.Id_tournoi">Gérer les équipes</a>
+    <a class="button" asp-controller="AdminRound" asp-action="Index" asp-route-idTournoi="@Model.Id_tournoi">Gérer les manches et matchs</a>
+    <a class="button button-quiet" asp-controller="Tournoi" asp-action="Details" asp-route-idTournoi="@Model.Id_tournoi">Voir la page publique</a>
+</div>
+<div class="management section">
+    <section class="panel">
+        <h2>Informations</h2>
+        <form class="stack" asp-action="Modifier" asp-route-idTournoi="@Model.Id_tournoi" method="post">
+            <label asp-for="nom_tournoi">Nom du tournoi</label>
+            <input asp-for="nom_tournoi" maxlength="50" required />
+            <label asp-for="Id_jeu">Jeu</label>
+            <select id="Id_jeu" name="Id_jeu" required>
+                @foreach (var jeu in jeux)
+                {
+                    <option value="@jeu.Id_jeu" selected="@(jeu.Id_jeu == Model.Id_jeu)">@jeu.titre_jeu</option>
+                }
+            </select>
+            <p class="muted">Capacité fixée à la création · @Model.nombre_equipes_max équipes</p>
+            <button class="button" type="submit">Enregistrer les informations</button>
+        </form>
+    </section>
+    <section class="panel">
+        <h2>Statut</h2>
+        <form class="stack" asp-action="Statut" asp-route-idTournoi="@Model.Id_tournoi" method="post">
+            <label for="statut">Nouveau statut</label>
+            <select id="statut" name="statut">
+                <option value="0" selected="@(Model.status_tournoi == StatutTournoi.Planifie)">Planifié</option>
+                <option value="1" selected="@(Model.status_tournoi == StatutTournoi.EnCours)">En cours</option>
+                <option value="2" selected="@(Model.status_tournoi == StatutTournoi.Termine)">Terminé</option>
+            </select>
+            <button class="button" type="submit">Enregistrer le statut</button>
+        </form>
+    </section>
+</div>
+<section class="section">
+    <h2>Supprimer le tournoi</h2>
+    <p>Cette opération supprime aussi les équipes, les inscriptions, les manches et les matchs de ce tournoi.</p>
+    <form asp-action="Supprimer" asp-route-idTournoi="@Model.Id_tournoi" method="post"
+          data-confirm="Supprimer ce tournoi et toutes ses données de compétition ?">
+        <button class="button button-danger" type="submit">Supprimer le tournoi</button>
+    </form>
+</section>

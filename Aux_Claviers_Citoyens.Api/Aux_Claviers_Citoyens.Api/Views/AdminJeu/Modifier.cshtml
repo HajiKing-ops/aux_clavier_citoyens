@@ -1,0 +1,15 @@
+@model JeuResponseDto
+@{
+    ViewData["Title"] = "Modifier le jeu";
+}
+<a class="back" asp-action="Index">← Gestion des jeux</a>
+<section class="panel narrow">
+    <h1>Modifier le jeu</h1>
+    <form class="stack" asp-action="Modifier" asp-route-idJeu="@Model.Id_jeu" method="post">
+        <label asp-for="titre_jeu">Titre</label>
+        <input asp-for="titre_jeu" maxlength="50" required />
+        <label asp-for="url_image_jeu">URL de l’image</label>
+        <input asp-for="url_image_jeu" inputmode="url" maxlength="255" required />
+        <button class="button" type="submit">Enregistrer</button>
+    </form>
+</section>

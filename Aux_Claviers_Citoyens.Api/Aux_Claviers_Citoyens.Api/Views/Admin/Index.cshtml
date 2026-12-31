@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = "Administration";
+}
+<h1>Administration</h1>
+<div class="cards">
+    <article class="card"><h2><a asp-controller="AdminTournoi" asp-action="Index">Tournois</a></h2><p class="muted">Statuts, équipes, manches et scores.</p></article>
+    <article class="card"><h2><a asp-controller="AdminJeu" asp-action="Index">Jeux</a></h2><p class="muted">Catalogue des jeux disponibles.</p></article>
+    <article class="card"><h2><a asp-controller="AdminJoueur" asp-action="Index">Joueurs</a></h2><p class="muted">Profils utilisés pour les effectifs.</p></article>
+    <article class="card">
+        <h2>Comptes</h2>
+        <a asp-action="CreerCompte">Créer un compte visiteur</a><br />
+        <a asp-controller="Utilisateur" asp-action="Rechercher">Rechercher un compte</a>
+    </article>
+</div>

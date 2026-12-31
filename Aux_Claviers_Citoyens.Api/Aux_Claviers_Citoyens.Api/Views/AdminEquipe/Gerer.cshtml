@@ -1,0 +1,58 @@
+@model EquipeDetailsDto
+@{
+    ViewData["Title"] = "Gérer l’équipe";
+    var joueurs = (List<JoueurResponseDto>)ViewData["Joueurs"]!;
+}
+<a class="back" asp-action="Index" asp-route-idTournoi="@Model.Id_tournoi">← Gestion des équipes</a>
+<h1>@Model.nom_equipe</h1>
+<div class="management">
+    <section>
+        <h2>Effectif</h2>
+        @if (Model.joueurs.Count == 0)
+        {
+            <p class="empty">Aucun joueur dans l’équipe.</p>
+        }
+        <ul class="record-list">
+            @foreach (var joueur in Model.joueurs)
+            {
+                <li>
+                    <a asp-controller="Joueur" asp-action="Details" asp-route-idJoueur="@joueur.Id_joueurs">@joueur.pseudo</a>
+                    <form asp-action="RetirerJoueur" asp-route-idTournoi="@Model.Id_tournoi" asp-route-idEquipe="@Model.Id_equipe"
+                          asp-route-idJoueur="@joueur.Id_joueurs" method="post" data-confirm="Retirer ce joueur de l’équipe ?">
+                        <button class="button button-danger" type="submit">Retirer</button>
+                    </form>
+                </li>
+            }
+        </ul>
+        @if (joueurs.Count > 0)
+        {
+            <form class="stack panel section" asp-action="AjouterJoueur" asp-route-idTournoi="@Model.Id_tournoi" asp-route-idEquipe="@Model.Id_equipe" method="post">
+                <label for="idJoueur">Joueur à ajouter</label>
+                <select id="idJoueur" name="idJoueur" required>
+                    <option value="">Choisir un joueur</option>
+                    @foreach (var joueur in joueurs)
+                    {
+                        <option value="@joueur.Id_joueurs">@joueur.pseudo</option>
+                    }
+                </select>
+                <button class="button" type="submit">Ajouter à l’équipe</button>
+            </form>
+        }
+        else
+        {
+            <p>Pour constituer l’effectif, commencez par <a asp-controller="AdminJoueur" asp-action="Index">créer un joueur</a>.</p>
+        }
+    </section>
+    <section class="panel">
+        <h2>Renommer l’équipe</h2>
+        <form class="stack" asp-action="Modifier" asp-route-idTournoi="@Model.Id_tournoi" asp-route-idEquipe="@Model.Id_equipe" method="post">
+            <label asp-for="nom_equipe">Nom de l’équipe</label>
+            <input asp-for="nom_equipe" maxlength="50" required />
+            <button class="button" type="submit">Enregistrer le nom</button>
+        </form>
+        <form class="section" asp-action="Supprimer" asp-route-idTournoi="@Model.Id_tournoi" asp-route-idEquipe="@Model.Id_equipe"
+              method="post" data-confirm="Supprimer cette équipe et retirer ses joueurs de l’effectif ?">
+            <button class="button button-danger" type="submit">Supprimer l’équipe</button>
+        </form>
+    </section>
+</div>

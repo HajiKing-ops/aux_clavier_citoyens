@@ -1,0 +1,39 @@
+@model List<JoueurResponseDto>
+@{
+    ViewData["Title"] = "Administrer les joueurs";
+}
+<a class="back" asp-controller="Admin" asp-action="Index">← Administration</a>
+<h1>Joueurs</h1>
+<div class="management">
+    <section>
+        <h2>Joueurs enregistrés</h2>
+        @if (Model.Count == 0)
+        {
+            <p class="empty">Aucun joueur enregistré.</p>
+        }
+        <ul class="record-list">
+            @foreach (var joueur in Model)
+            {
+                <li>
+                    <a asp-controller="Joueur" asp-action="Details" asp-route-idJoueur="@joueur.Id_joueurs">@joueur.pseudo</a>
+                    <div class="actions">
+                        <a class="button button-quiet" asp-action="Modifier" asp-route-idJoueur="@joueur.Id_joueurs">Modifier</a>
+                        <form asp-action="Supprimer" asp-route-idJoueur="@joueur.Id_joueurs" method="post" data-confirm="Supprimer ce joueur ?">
+                            <button class="button button-danger" type="submit">Supprimer</button>
+                        </form>
+                    </div>
+                </li>
+            }
+        </ul>
+    </section>
+    <section class="panel">
+        <h2>Ajouter un joueur</h2>
+        <form class="stack" asp-action="Creer" method="post">
+            <label for="pseudo">Pseudonyme</label>
+            <input id="pseudo" name="pseudo" maxlength="50" required />
+            <label for="url_avatar">URL de l’avatar (facultatif)</label>
+            <input id="url_avatar" name="url_avatar" inputmode="url" maxlength="255" />
+            <button type="submit" class="button">Créer le joueur</button>
+        </form>
+    </section>
+</div>

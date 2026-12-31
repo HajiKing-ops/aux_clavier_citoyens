@@ -1,0 +1,18 @@
+@model CreateUtilisateurDto
+@{
+    ViewData["Title"] = "Créer un compte visiteur";
+}
+<a class="back" asp-action="Index">← Administration</a>
+<section class="panel narrow">
+    <h1>Créer un compte visiteur</h1>
+    <div asp-validation-summary="ModelOnly" class="validation"></div>
+    <form class="stack" asp-action="CreerCompte" method="post">
+        <label asp-for="nom">Nom</label>
+        <input asp-for="nom" maxlength="60" required />
+        <label asp-for="email">Adresse e-mail</label>
+        <input asp-for="email" type="text" inputmode="email" maxlength="200" required />
+        <label for="pwd">Mot de passe</label>
+        <input id="pwd" name="pwd" type="password" minlength="8" maxlength="48" autocomplete="new-password" required />
+        <button class="button" type="submit">Créer le compte</button>
+    </form>
+</section>
