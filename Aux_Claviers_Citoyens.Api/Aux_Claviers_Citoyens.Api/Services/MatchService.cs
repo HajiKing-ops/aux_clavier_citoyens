@@ -12,11 +12,11 @@ namespace Aux_Claviers_Citoyens.Api.Services
         private readonly IMatchRepository _matchRepository;
         private readonly IRoundRepository _roundRepository;
         private readonly IEquipeRepository _equipeRepository;
-        private readonly ITournoiRepository _tournoiRepository;
-        public MatchService(IMatchRepository matchRepository, ITournoiRepository tournoiRepository, IRoundRepository roundRepository, IEquipeRepository equipeRepository)
+        private readonly TournoiModel _tournoiModel;
+        public MatchService(IMatchRepository matchRepository, TournoiModel tournoiModel, IRoundRepository roundRepository, IEquipeRepository equipeRepository)
         {
             _matchRepository = matchRepository;
-            _tournoiRepository = tournoiRepository;
+            _tournoiModel = tournoiModel;
             _roundRepository = roundRepository;
             _equipeRepository = equipeRepository;
         }
@@ -40,7 +40,7 @@ namespace Aux_Claviers_Citoyens.Api.Services
                     ErrorCode = "InvalidMatchId"
                 };
             }
-            var tournoi = await _tournoiRepository.GetTournoiEntityByIdAsync(idTournoi);
+            var tournoi = await _tournoiModel.FindEntityAsync(idTournoi);
             if(tournoi == null)
             {
                 return new ServiceResult<MatchResponseDto>
@@ -81,7 +81,7 @@ namespace Aux_Claviers_Citoyens.Api.Services
                 };
             }
            
-            var tournoi = await _tournoiRepository.GetTournoiEntityByIdAsync(idTournoi);
+            var tournoi = await _tournoiModel.FindEntityAsync(idTournoi);
             if(tournoi == null)
             {
                 return new ServiceResult<List<MatchResponseDto>>
@@ -189,7 +189,7 @@ namespace Aux_Claviers_Citoyens.Api.Services
                     ErrorCode = "DuplicateEquipe"
                 };
             }
-            var tournoi = await _tournoiRepository.GetTournoiEntityByIdAsync(idTournoi);
+            var tournoi = await _tournoiModel.FindEntityAsync(idTournoi);
             if(tournoi == null)
             {
                 return new ServiceResult<RoundResponseDto>
@@ -293,7 +293,7 @@ namespace Aux_Claviers_Citoyens.Api.Services
                     ErrorCode = "InvalidMatchId"
                 };
             }
-            var tournoi = await _tournoiRepository.GetTournoiEntityByIdAsync(idTournoi);
+            var tournoi = await _tournoiModel.FindEntityAsync(idTournoi);
             if(tournoi == null)
             {
                 return new ServiceResult<RoundResponseDto>
@@ -372,7 +372,7 @@ namespace Aux_Claviers_Citoyens.Api.Services
                     ErrorCode = "InvalidScore"
                 };
             }
-            var tournoi = await _tournoiRepository.GetTournoiEntityByIdAsync(idTournoi);
+            var tournoi = await _tournoiModel.FindEntityAsync(idTournoi);
             if(tournoi == null)
             {
                 return new ServiceResult

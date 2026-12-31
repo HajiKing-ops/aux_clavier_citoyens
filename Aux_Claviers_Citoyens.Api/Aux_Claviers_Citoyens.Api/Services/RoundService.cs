@@ -8,12 +8,12 @@ namespace Aux_Claviers_Citoyens.Api.Services
     public class RoundService : IRoundService
     {
         private readonly IRoundRepository _roundRepository;
-        private readonly ITournoiRepository _tournoiRepository;
+        private readonly TournoiModel _tournoiModel;
 
-        public RoundService(IRoundRepository roundRepository, ITournoiRepository tournoiRepository)
+        public RoundService(IRoundRepository roundRepository, TournoiModel tournoiModel)
         {
             _roundRepository = roundRepository;
-            _tournoiRepository = tournoiRepository;
+            _tournoiModel = tournoiModel;
         }
 
         public async Task<ServiceResult<List<RoundResponseDto>>> GetRoundsByTournoiAsync(string idTournoi)
@@ -27,7 +27,7 @@ namespace Aux_Claviers_Citoyens.Api.Services
                     ErrorCode = "InvalidTournamentId"
                 };
             }
-            var tournoi = await _tournoiRepository.GetTournoiEntityByIdAsync(idTournoi);
+            var tournoi = await _tournoiModel.FindEntityAsync(idTournoi);
             if(tournoi == null)
             {
                 return new ServiceResult<List<RoundResponseDto>>
@@ -73,7 +73,7 @@ namespace Aux_Claviers_Citoyens.Api.Services
                     ErrorCode = "InvalidRoundId"
                 };
             }
-            var tournoi = await _tournoiRepository.GetTournoiEntityByIdAsync(idTournoi);
+            var tournoi = await _tournoiModel.FindEntityAsync(idTournoi);
             if(tournoi == null)
             {
                 return new ServiceResult<RoundResponseDto>
@@ -122,7 +122,7 @@ namespace Aux_Claviers_Citoyens.Api.Services
                     ErrorCode = "EmptyRoundsList"
                 };
             }
-            var tournoi = await _tournoiRepository.GetTournoiByIdAsync(idTournoi);
+            var tournoi = (await _tournoiModel.GetTournoiByIdAsync(idTournoi)).Data;
             if(tournoi == null)
             {
                 return new ServiceResult<TournoiDetailsDto>
@@ -204,7 +204,7 @@ namespace Aux_Claviers_Citoyens.Api.Services
                     ErrorCode = "InvalidRoundId"
                 };
             }
-            var tournoi = await _tournoiRepository.GetTournoiByIdAsync(idTournoi);
+            var tournoi = (await _tournoiModel.GetTournoiByIdAsync(idTournoi)).Data;
             if(tournoi == null)
             {
                 return new ServiceResult<TournoiDetailsDto>
@@ -251,9 +251,9 @@ namespace Aux_Claviers_Citoyens.Api.Services
 
 
 
-        private async Task<TournoiDetailsDto> BuildTournoiDetailsDtoAsync(TournoiAvecJeu request)
+        private async Task<TournoiDetailsDto> BuildTournoiDetailsDtoAsync(TournoiResponseDto request)
         {
-            var tournoiRounds = await _roundRepository.GetRoundsByTournoiAsync(request.Id_tournoi);
+            var tournoiRounds = await _roundRepository.GetRoundsByTournoiAsync(request.Id_tournoi!);
             var roundList = new List<RoundResponseDto>();
             foreach(var round in tournoiRounds)
             {

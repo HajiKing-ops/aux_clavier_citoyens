@@ -6,6 +6,7 @@ using Aux_Claviers_Citoyens.Api.Interface;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using MySqlConnector;
 using System.Text;
 
 
@@ -13,7 +14,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
-    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    // The existing status column stores three numeric values in TINYINT(1).
+    var connectionString = new MySqlConnectionStringBuilder(builder.Configuration.GetConnectionString("DefaultConnection"))
+    {
+        TreatTinyAsBoolean = false
+    }.ConnectionString;
 
     options.UseMySql(
         connectionString,
@@ -27,8 +32,7 @@ builder.Services.AddScoped<AuthModel>();
 builder.Services.AddScoped<UtilisateurModel>();
 builder.Services.AddScoped<JeuModel>();
 builder.Services.AddScoped<JoueurModel>();
-builder.Services.AddScoped<ITournoiService, TournoiService>();
-builder.Services.AddScoped<ITournoiRepository, TournoiRepository>();
+builder.Services.AddScoped<TournoiModel>();
 builder.Services.AddScoped<	IEquipeService, EquipeService>();
 builder.Services.AddScoped<	IEquipeRepository, EquipeRepository>();
 builder.Services.AddScoped<	IRoundService, RoundService>();

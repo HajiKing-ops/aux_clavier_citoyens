@@ -11,13 +11,13 @@ namespace Aux_Claviers_Citoyens.Api.Services
     public class EquipeService : IEquipeService
     {
         private readonly IEquipeRepository _equipeRepository;
-        private readonly Aux_Claviers_Citoyens.Api.Models.JoueurModel _joueurModel;
-        private readonly ITournoiRepository _tournoiRepository;
+        private readonly JoueurModel _joueurModel;
+        private readonly TournoiModel _tournoiModel;
 
-        public EquipeService(IEquipeRepository equipeRepository, ITournoiRepository tournoiRepository, JoueurModel joueurModel)
+        public EquipeService(IEquipeRepository equipeRepository, TournoiModel tournoiModel, JoueurModel joueurModel)
         {
             _equipeRepository = equipeRepository;
-            _tournoiRepository = tournoiRepository;
+            _tournoiModel = tournoiModel;
             _joueurModel = joueurModel;
         }   
 
@@ -32,7 +32,7 @@ namespace Aux_Claviers_Citoyens.Api.Services
                     ErrorCode = "InvalidTournamentId"
                 };
             }
-            var tournoi = await _tournoiRepository.GetTournoiEntityByIdAsync(idTournoi);
+            var tournoi = await _tournoiModel.FindEntityAsync(idTournoi);
             if(tournoi == null)
             {
                 return new ServiceResult<List<EquipeResponseDto>>
@@ -83,7 +83,7 @@ namespace Aux_Claviers_Citoyens.Api.Services
                     ErrorCode = "InvalidEquipeId"
                 };
             }
-            var tournoi = await _tournoiRepository.GetTournoiEntityByIdAsync(idTournoi);
+            var tournoi = await _tournoiModel.FindEntityAsync(idTournoi);
             if(tournoi == null)
             {
                 return new ServiceResult<EquipeDetailsDto>
@@ -159,7 +159,7 @@ namespace Aux_Claviers_Citoyens.Api.Services
                     ErrorCode = "ImageTooLong"
                 };
             }
-            var tournoi = await _tournoiRepository.GetTournoiEntityByIdAsync(idTournoi);
+            var tournoi = await _tournoiModel.FindEntityAsync(idTournoi);
             if(tournoi == null)
             {
                 return new ServiceResult<EquipeResponseDto>
@@ -270,7 +270,7 @@ namespace Aux_Claviers_Citoyens.Api.Services
                     ErrorCode = "EquipeNameTooLong"
                 };
             }
-            var tournoi = await _tournoiRepository.GetTournoiEntityByIdAsync(idTournoi);
+            var tournoi = await _tournoiModel.FindEntityAsync(idTournoi);
             if(tournoi == null)
             {
                 return new ServiceResult<EquipeResponseDto>
@@ -336,7 +336,7 @@ namespace Aux_Claviers_Citoyens.Api.Services
                     ErrorCode = "InvalidEquipeId"
                 };
             }
-            var tournoi = await _tournoiRepository.GetTournoiEntityByIdAsync(idTournoi);
+            var tournoi = await _tournoiModel.FindEntityAsync(idTournoi);
             if(tournoi == null)
             {
                 return new ServiceResult
@@ -400,7 +400,7 @@ namespace Aux_Claviers_Citoyens.Api.Services
                     ErrorCode = "InvalidJoueurId"
                 };
             }
-            var tournoi = await _tournoiRepository.GetTournoiEntityByIdAsync(idTournoi);
+            var tournoi = await _tournoiModel.FindEntityAsync(idTournoi);
             if(tournoi == null)
             {
                 return new ServiceResult<EquipeDetailsDto>
@@ -486,7 +486,7 @@ namespace Aux_Claviers_Citoyens.Api.Services
                     ErrorCode = "InvalidJoueurId"
                 };
             }
-            var tournoi = await _tournoiRepository.GetTournoiEntityByIdAsync(idTournoi);
+            var tournoi = await _tournoiModel.FindEntityAsync(idTournoi);
             if(tournoi == null)
             {
                 return new ServiceResult<EquipeDetailsDto>
