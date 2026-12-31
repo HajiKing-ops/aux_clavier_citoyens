@@ -51,7 +51,7 @@ public class UtilisateurController(UtilisateurModel utilisateurs) : ControllerBa
         return result.IsSuccess ? Ok(result.Data) : ProfileError(result);
     }
 
-    private IActionResult ProfileError(ServiceResult<UtilisateurResponseDto> result)
+    private IActionResult ProfileError(OperationResult<UtilisateurResponseDto> result)
     {
         var message = UtilisateurModel.ErrorMessage(result.ErrorCode);
         return result.ErrorCode switch

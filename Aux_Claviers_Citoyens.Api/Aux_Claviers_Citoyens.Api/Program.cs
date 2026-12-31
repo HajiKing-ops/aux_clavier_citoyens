@@ -1,8 +1,5 @@
 using Aux_Claviers_Citoyens.Api.Data;
 using Aux_Claviers_Citoyens.Api.Models;
-using Aux_Claviers_Citoyens.Api.Services;
-using Aux_Claviers_Citoyens.Api.Repository;
-using Aux_Claviers_Citoyens.Api.Interface;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -27,18 +24,16 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 });
 
-// Register application services used by controllers
+// Share one scoped EF Core context across the request models.
 builder.Services.AddScoped<AuthModel>();
 builder.Services.AddScoped<UtilisateurModel>();
 builder.Services.AddScoped<JeuModel>();
 builder.Services.AddScoped<JoueurModel>();
 builder.Services.AddScoped<TournoiModel>();
 builder.Services.AddScoped<EquipeModel>();
-builder.Services.AddScoped<	IRoundService, RoundService>();
-builder.Services.AddScoped<	IRoundRepository, RoundRepository>();
+builder.Services.AddScoped<RoundModel>();
+builder.Services.AddScoped<MatchModel>();
 
-builder.Services.AddScoped<	IMatchService, MatchService>();
-builder.Services.AddScoped<	IMatchRepository, MatchRepository>();
 
 
 // CORS policy - allows the Flutter web client to send requests with cookies

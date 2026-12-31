@@ -1,6 +1,7 @@
 using Aux_Claviers_Citoyens.Api.Data;
 using Aux_Claviers_Citoyens.Api.DTOs;
 using Aux_Claviers_Citoyens.Api.Enums;
+using Aux_Claviers_Citoyens.Api.Models.Entities;
 using Aux_Claviers_Citoyens.Api.Results;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,7 +10,7 @@ namespace Aux_Claviers_Citoyens.Api.Models;
 public class EquipeModel(AppDbContext context, TournoiModel tournois)
 {
     // Lists teams registered for an existing tournament.
-    public async Task<ServiceResult<List<EquipeResponseDto>>> GetEquipesByTournoiAsync(string idTournoi)
+    public async Task<OperationResult<List<EquipeResponseDto>>> GetEquipesByTournoiAsync(string idTournoi)
     {
         if (!Guid.TryParse(idTournoi, out _))
             return new() { ErrorCode = "InvalidTournamentId" };
@@ -21,7 +22,7 @@ public class EquipeModel(AppDbContext context, TournoiModel tournois)
     }
 
     // Retrieves a team and its roster within the requested tournament.
-    public async Task<ServiceResult<EquipeDetailsDto>> GetEquipeByIdAsync(string idTournoi, string idEquipe)
+    public async Task<OperationResult<EquipeDetailsDto>> GetEquipeByIdAsync(string idTournoi, string idEquipe)
     {
         if (ValidateIds(idTournoi, idEquipe) is { } error)
             return new() { ErrorCode = error };
@@ -33,7 +34,7 @@ public class EquipeModel(AppDbContext context, TournoiModel tournois)
     }
 
     // Registers a team while registration is open and capacity remains available.
-    public async Task<ServiceResult<EquipeResponseDto>> CreateEquipeAsync(string idTournoi, CreateEquipeDto request)
+    public async Task<OperationResult<EquipeResponseDto>> CreateEquipeAsync(string idTournoi, CreateEquipeDto request)
     {
         if (!Guid.TryParse(idTournoi, out _))
             return new() { ErrorCode = "InvalidTournamentId" };
@@ -69,7 +70,7 @@ public class EquipeModel(AppDbContext context, TournoiModel tournois)
     }
 
     // Renames a team while keeping names unique within the tournament.
-    public async Task<ServiceResult<EquipeResponseDto>> UpdateEquipeAsync(string idTournoi, string idEquipe, UpdateEquipeDto request)
+    public async Task<OperationResult<EquipeResponseDto>> UpdateEquipeAsync(string idTournoi, string idEquipe, UpdateEquipeDto request)
     {
         if (ValidateIds(idTournoi, idEquipe) is { } idError)
             return new() { ErrorCode = idError };
@@ -91,7 +92,7 @@ public class EquipeModel(AppDbContext context, TournoiModel tournois)
     }
 
     // Removes an unused team and its roster links in one save.
-    public async Task<ServiceResult> DeleteEquipeAsync(string idTournoi, string idEquipe)
+    public async Task<OperationResult> DeleteEquipeAsync(string idTournoi, string idEquipe)
     {
         if (ValidateIds(idTournoi, idEquipe) is { } error)
             return new() { ErrorCode = error };
@@ -109,7 +110,7 @@ public class EquipeModel(AppDbContext context, TournoiModel tournois)
     }
 
     // Adds a player only if the player has no team in this tournament.
-    public async Task<ServiceResult<EquipeDetailsDto>> AddJoueurToEquipeAsync(string idTournoi, string idEquipe, int idJoueur)
+    public async Task<OperationResult<EquipeDetailsDto>> AddJoueurToEquipeAsync(string idTournoi, string idEquipe, int idJoueur)
     {
         var result = await FindEquipeForMembershipAsync(idTournoi, idEquipe, idJoueur);
         if (!result.IsSuccess)
@@ -128,7 +129,7 @@ public class EquipeModel(AppDbContext context, TournoiModel tournois)
     }
 
     // Removes the requested player's link to the team.
-    public async Task<ServiceResult<EquipeDetailsDto>> RemoveJoueurFromEquipeAsync(string idTournoi, string idEquipe, int idJoueur)
+    public async Task<OperationResult<EquipeDetailsDto>> RemoveJoueurFromEquipeAsync(string idTournoi, string idEquipe, int idJoueur)
     {
         var result = await FindEquipeForMembershipAsync(idTournoi, idEquipe, idJoueur);
         if (!result.IsSuccess)
@@ -147,7 +148,7 @@ public class EquipeModel(AppDbContext context, TournoiModel tournois)
     internal Task<Equipe?> FindEntityAsync(string idTournoi, string idEquipe) =>
         context.Equipe.FirstOrDefaultAsync(e => e.Id_tournoi == idTournoi && e.Id_equipe == idEquipe);
 
-    private async Task<ServiceResult<Equipe>> FindEquipeAsync(string idTournoi, string idEquipe)
+    private async Task<OperationResult<Equipe>> FindEquipeAsync(string idTournoi, string idEquipe)
     {
         if (!await context.Tournoi.AnyAsync(t => t.Id_tournoi == idTournoi))
             return new() { ErrorCode = "TournoiNotFound" };
@@ -156,7 +157,7 @@ public class EquipeModel(AppDbContext context, TournoiModel tournois)
         return equipe == null ? new() { ErrorCode = "EquipeNotFound" } : new() { IsSuccess = true, Data = equipe };
     }
 
-    private async Task<ServiceResult<Equipe>> FindEquipeForMembershipAsync(string idTournoi, string idEquipe, int idJoueur)
+    private async Task<OperationResult<Equipe>> FindEquipeForMembershipAsync(string idTournoi, string idEquipe, int idJoueur)
     {
         if (ValidateIds(idTournoi, idEquipe) is { } error)
             return new() { ErrorCode = error };

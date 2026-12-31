@@ -1,4 +1,4 @@
-﻿using Aux_Claviers_Citoyens.Api.Models;
+using Aux_Claviers_Citoyens.Api.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Aux_Claviers_Citoyens.Api.Data
@@ -34,7 +34,7 @@ namespace Aux_Claviers_Citoyens.Api.Data
             modelBuilder.Entity<Proposer>()
                 .HasKey(p => new { p.Id_jeu, p.Id_evenement });
 
-            // Repositories explicitly remove dependents before their principals.
+            // Models explicitly remove dependents before their principals.
             modelBuilder.Entity<Participer>().HasOne<Matchs>().WithMany()
                 .HasForeignKey(p => p.Id_match).OnDelete(DeleteBehavior.ClientNoAction);
             modelBuilder.Entity<Participer>().HasOne<Equipe>().WithMany()

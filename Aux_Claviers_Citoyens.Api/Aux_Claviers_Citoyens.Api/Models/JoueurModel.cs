@@ -1,5 +1,6 @@
 using Aux_Claviers_Citoyens.Api.Data;
 using Aux_Claviers_Citoyens.Api.DTOs;
+using Aux_Claviers_Citoyens.Api.Models.Entities;
 using Aux_Claviers_Citoyens.Api.Results;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,14 +9,14 @@ namespace Aux_Claviers_Citoyens.Api.Models;
 public class JoueurModel(AppDbContext context)
 {
     // Lists player profiles for the catalog and roster forms.
-    public async Task<ServiceResult<List<JoueurResponseDto>>> GetAllJoueursAsync()
+    public async Task<OperationResult<List<JoueurResponseDto>>> GetAllJoueursAsync()
     {
         var joueurs = await context.Joueurs.AsNoTracking().ToListAsync();
         return new() { IsSuccess = true, Data = joueurs.Select(ToResponse).ToList() };
     }
 
     // Returns a player profile by its identifier.
-    public async Task<ServiceResult<JoueurResponseDto>> GetJoueurByIdAsync(int idJoueur)
+    public async Task<OperationResult<JoueurResponseDto>> GetJoueurByIdAsync(int idJoueur)
     {
         if (idJoueur <= 0)
             return new() { ErrorCode = "InvalidJoueurId" };
@@ -25,7 +26,7 @@ public class JoueurModel(AppDbContext context)
     }
 
     // Creates a player with a unique pseudonym and optional avatar.
-    public async Task<ServiceResult<JoueurResponseDto>> CreateJoueurAsync(CreateJoueurDto request)
+    public async Task<OperationResult<JoueurResponseDto>> CreateJoueurAsync(CreateJoueurDto request)
     {
         if (string.IsNullOrWhiteSpace(request.pseudo))
             return new() { ErrorCode = "EmptyPseudo" };
@@ -43,7 +44,7 @@ public class JoueurModel(AppDbContext context)
     }
 
     // Updates the supplied fields and clears the avatar when it is an empty string.
-    public async Task<ServiceResult<JoueurResponseDto>> UpdateJoueurAsync(int idJoueur, UpdateJoueurDto request)
+    public async Task<OperationResult<JoueurResponseDto>> UpdateJoueurAsync(int idJoueur, UpdateJoueurDto request)
     {
         if (idJoueur <= 0)
             return new() { ErrorCode = "InvalidJoueurId" };
@@ -74,7 +75,7 @@ public class JoueurModel(AppDbContext context)
     }
 
     // Deletes a player only when no team roster references the player.
-    public async Task<ServiceResult> DeleteJoueurAsync(int idJoueur)
+    public async Task<OperationResult> DeleteJoueurAsync(int idJoueur)
     {
         if (idJoueur <= 0)
             return new() { ErrorCode = "InvalidJoueurId" };

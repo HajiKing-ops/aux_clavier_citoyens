@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Aux_Claviers_Citoyens.Api.Data;
 using Aux_Claviers_Citoyens.Api.DTOs;
 using Aux_Claviers_Citoyens.Api.Helpers;
+using Aux_Claviers_Citoyens.Api.Models.Entities;
 using Aux_Claviers_Citoyens.Api.Results;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,7 +14,7 @@ public class AuthModel(AppDbContext context, IConfiguration configuration)
     public const string RefreshTokenCookie = "RefreshToken";
 
     // Checks the credentials and stores the hashed refresh token.
-    public async Task<ServiceResult<Session>> LoginAsync(LoginRequestDto request)
+    public async Task<OperationResult<Session>> LoginAsync(LoginRequestDto request)
     {
         if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Pwd))
             return new() { ErrorCode = "MissingCredentials" };
@@ -56,7 +57,7 @@ public class AuthModel(AppDbContext context, IConfiguration configuration)
     }
 
     // Revokes the refresh token associated with the current session.
-    public async Task<ServiceResult> LogoutAsync(string? refreshToken)
+    public async Task<OperationResult> LogoutAsync(string? refreshToken)
     {
         if (string.IsNullOrWhiteSpace(refreshToken))
             return new() { ErrorCode = "MissingToken" };

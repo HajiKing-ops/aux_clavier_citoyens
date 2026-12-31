@@ -1,6 +1,7 @@
 using Aux_Claviers_Citoyens.Api.Data;
 using Aux_Claviers_Citoyens.Api.DTOs;
 using Aux_Claviers_Citoyens.Api.Helpers;
+using Aux_Claviers_Citoyens.Api.Models.Entities;
 using Aux_Claviers_Citoyens.Api.Results;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,7 +10,7 @@ namespace Aux_Claviers_Citoyens.Api.Models;
 public class UtilisateurModel(AppDbContext context)
 {
     // Creates a visitor account using the existing password hash format.
-    public async Task<ServiceResult<UtilisateurResponseDto>> CreateUtilisateurAsync(CreateUtilisateurDto request)
+    public async Task<OperationResult<UtilisateurResponseDto>> CreateUtilisateurAsync(CreateUtilisateurDto request)
     {
         if (string.IsNullOrWhiteSpace(request.nom) || string.IsNullOrWhiteSpace(request.email)
             || string.IsNullOrWhiteSpace(request.pwd))
@@ -40,7 +41,7 @@ public class UtilisateurModel(AppDbContext context)
     }
 
     // Applies the supplied changes to the authenticated user's account.
-    public async Task<ServiceResult<UtilisateurResponseDto>> UpdateUtilisateurAsync(UpdateUtilisateurDto request, int idUtilisateur)
+    public async Task<OperationResult<UtilisateurResponseDto>> UpdateUtilisateurAsync(UpdateUtilisateurDto request, int idUtilisateur)
     {
         if (string.IsNullOrWhiteSpace(request.email) && string.IsNullOrWhiteSpace(request.nom)
             && string.IsNullOrWhiteSpace(request.pwd))
@@ -74,7 +75,7 @@ public class UtilisateurModel(AppDbContext context)
     }
 
     // Returns a public profile DTO without password or token data.
-    public async Task<ServiceResult<UtilisateurResponseDto>> GetUtilisateurByIdAsync(int id)
+    public async Task<OperationResult<UtilisateurResponseDto>> GetUtilisateurByIdAsync(int id)
     {
         if (id <= 0)
             return new() { ErrorCode = "invalidId" };

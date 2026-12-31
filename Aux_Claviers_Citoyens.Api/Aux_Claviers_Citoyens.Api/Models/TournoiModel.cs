@@ -1,6 +1,7 @@
 using Aux_Claviers_Citoyens.Api.Data;
 using Aux_Claviers_Citoyens.Api.DTOs;
 using Aux_Claviers_Citoyens.Api.Enums;
+using Aux_Claviers_Citoyens.Api.Models.Entities;
 using Aux_Claviers_Citoyens.Api.Results;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,13 +10,13 @@ namespace Aux_Claviers_Citoyens.Api.Models;
 public class TournoiModel(AppDbContext context)
 {
     // Lists tournaments with the title of each associated game.
-    public async Task<ServiceResult<List<TournoiResponseDto>>> GetAllTournoisAsync()
+    public async Task<OperationResult<List<TournoiResponseDto>>> GetAllTournoisAsync()
     {
         return new() { IsSuccess = true, Data = await QueryTournois().ToListAsync() };
     }
 
     // Finds a tournament with its game and current status.
-    public async Task<ServiceResult<TournoiResponseDto>> GetTournoiByIdAsync(string idTournoi)
+    public async Task<OperationResult<TournoiResponseDto>> GetTournoiByIdAsync(string idTournoi)
     {
         if (!Guid.TryParse(idTournoi, out _))
             return new() { ErrorCode = "InvalidTournamentId" };
@@ -25,7 +26,7 @@ public class TournoiModel(AppDbContext context)
     }
 
     // Creates a planned tournament with a capacity of two teams or more.
-    public async Task<ServiceResult<TournoiResponseDto>> CreateTournoiAsync(CreateTournoiDto request)
+    public async Task<OperationResult<TournoiResponseDto>> CreateTournoiAsync(CreateTournoiDto request)
     {
         if (string.IsNullOrWhiteSpace(request.nom_tournoi) || string.IsNullOrWhiteSpace(request.Id_jeu))
             return new() { ErrorCode = "EmptyFields" };
@@ -56,7 +57,7 @@ public class TournoiModel(AppDbContext context)
     }
 
     // Updates the supplied fields and records dates when the status advances.
-    public async Task<ServiceResult<TournoiResponseDto>> UpdateTournoiAsync(string idTournoi, UpdateTournoiDto request)
+    public async Task<OperationResult<TournoiResponseDto>> UpdateTournoiAsync(string idTournoi, UpdateTournoiDto request)
     {
         if (!Guid.TryParse(idTournoi, out _))
             return new() { ErrorCode = "InvalidTournamentId" };
@@ -107,7 +108,7 @@ public class TournoiModel(AppDbContext context)
     }
 
     // Deletes the tournament and its dependent records in a single transaction.
-    public async Task<ServiceResult<string>> DeleteTournoiAsync(string idTournoi)
+    public async Task<OperationResult<string>> DeleteTournoiAsync(string idTournoi)
     {
         if (!Guid.TryParse(idTournoi, out _))
             return new() { ErrorCode = "InvalidTournamentId" };

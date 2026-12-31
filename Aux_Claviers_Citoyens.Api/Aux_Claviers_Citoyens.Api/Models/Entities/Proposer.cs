@@ -1,6 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-namespace Aux_Claviers_Citoyens.Api.Models
+namespace Aux_Claviers_Citoyens.Api.Models.Entities
 {
     [Table("proposer")]
     public class Proposer

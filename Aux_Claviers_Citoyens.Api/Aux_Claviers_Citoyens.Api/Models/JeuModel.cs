@@ -1,5 +1,6 @@
 using Aux_Claviers_Citoyens.Api.Data;
 using Aux_Claviers_Citoyens.Api.DTOs;
+using Aux_Claviers_Citoyens.Api.Models.Entities;
 using Aux_Claviers_Citoyens.Api.Results;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,14 +9,14 @@ namespace Aux_Claviers_Citoyens.Api.Models;
 public class JeuModel(AppDbContext context)
 {
     // Lists games with the fields used by the catalog and API.
-    public async Task<ServiceResult<List<JeuResponseDto>>> GetAllJeuxAsync()
+    public async Task<OperationResult<List<JeuResponseDto>>> GetAllJeuxAsync()
     {
         var jeux = await context.Jeu.AsNoTracking().ToListAsync();
         return new() { IsSuccess = true, Data = jeux.Select(ToResponse).ToList() };
     }
 
     // Finds one game by its identifier.
-    public async Task<ServiceResult<JeuResponseDto>> GetJeuByIdAsync(string idJeu)
+    public async Task<OperationResult<JeuResponseDto>> GetJeuByIdAsync(string idJeu)
     {
         if (!Guid.TryParse(idJeu, out _))
             return new() { ErrorCode = "InvalidJeuId" };
@@ -25,7 +26,7 @@ public class JeuModel(AppDbContext context)
     }
 
     // Validates and saves a game with a unique title.
-    public async Task<ServiceResult<JeuResponseDto>> CreateJeuAsync(CreateJeuDto request)
+    public async Task<OperationResult<JeuResponseDto>> CreateJeuAsync(CreateJeuDto request)
     {
         var error = ValidateTitle(request.titre_jeu) ?? ValidateImage(request.url_image_jeu);
         if (error != null)
@@ -46,7 +47,7 @@ public class JeuModel(AppDbContext context)
     }
 
     // Changes the supplied fields while preserving title uniqueness.
-    public async Task<ServiceResult<JeuResponseDto>> UpdateJeuAsync(UpdateJeuDto request, string idJeu)
+    public async Task<OperationResult<JeuResponseDto>> UpdateJeuAsync(UpdateJeuDto request, string idJeu)
     {
         if (!Guid.TryParse(idJeu, out _))
             return new() { ErrorCode = "InvalidJeuId" };
@@ -77,7 +78,7 @@ public class JeuModel(AppDbContext context)
     }
 
     // Removes an unused game and its event rules in one save.
-    public async Task<ServiceResult> DeleteJeuAsync(string idJeu)
+    public async Task<OperationResult> DeleteJeuAsync(string idJeu)
     {
         if (!Guid.TryParse(idJeu, out _))
             return new() { ErrorCode = "InvalidJeuId" };

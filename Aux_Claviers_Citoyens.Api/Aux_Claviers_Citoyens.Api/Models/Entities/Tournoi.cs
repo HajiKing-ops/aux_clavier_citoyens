@@ -1,7 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
 using Aux_Claviers_Citoyens.Api.Enums;
-namespace Aux_Claviers_Citoyens.Api.Models
+namespace Aux_Claviers_Citoyens.Api.Models.Entities
 {
     [Table("tournoi")]
     public class Tournoi

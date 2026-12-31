@@ -1,9 +1,9 @@
-﻿
+
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
 
-namespace Aux_Claviers_Citoyens.Api.Models
+namespace Aux_Claviers_Citoyens.Api.Models.Entities
 {
     [Table("joueurs")]
     public class Joueurs
