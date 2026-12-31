@@ -2,9 +2,9 @@
 
 ## Architecture
 
-Compose lance deux services. L’API ASP.NET Core écoute sur le port 8080 du conteneur et publie le port hôte sur `127.0.0.1`. Elle utilise le nom `db` pour joindre MariaDB sur le réseau du projet. MariaDB ne publie aucun port hôte. Elle conserve ses données dans le volume nommé `db_data`, préfixé par le nom du projet Compose. Compose attend l’état `healthy` de MariaDB avant de démarrer l’API.
+Compose lance deux services. Le service `api` héberge le site MVC et l’API REST. Il écoute sur le port 8080 du conteneur et publie le port hôte sur `127.0.0.1`. Il utilise le nom `db` pour joindre MariaDB sur le réseau du projet. MariaDB conserve ses données dans le volume nommé `db_data`, préfixé par le nom du projet Compose. Compose attend l’état `healthy` de MariaDB avant de démarrer l’application.
 
-L’image de l’API restaure et publie le projet `net10.0` avec le SDK .NET 10, puis copie la publication dans une image ASP.NET Core 10 qui exécute l’application avec l’utilisateur non privilégié de l’image. Les fichiers de configuration locaux et les exports SQL sont exclus du contexte de build. Les trois images officielles sont fixées à une version et à un digest. [Ordre de démarrage Compose](https://docs.docker.com/compose/how-tos/startup-order/) · [Images .NET et port 8080](https://learn.microsoft.com/dotnet/core/compatibility/containers/8.0/aspnet-port)
+L’image de l’application restaure et publie le projet `net10.0` avec le SDK .NET 10, puis copie la publication dans une image ASP.NET Core 10 qui exécute l’application avec l’utilisateur non privilégié de l’image. Les fichiers de configuration locaux et les exports SQL sont exclus du contexte de build. Les trois images officielles sont fixées à une version et à un digest. [Ordre de démarrage Compose](https://docs.docker.com/compose/how-tos/startup-order/) · [Images .NET et port 8080](https://learn.microsoft.com/dotnet/core/compatibility/containers/8.0/aspnet-port)
 
 ## Prérequis
 
@@ -56,7 +56,7 @@ Choisissez un nom de projet propre à l’installation, puis gardez le même nom
     docker compose @stack up -d --wait --wait-timeout 120
     docker compose @stack ps
 
-Vérifiez que `db` est `healthy` et que `api` est démarrée, puis effectuez une lecture qui interroge la base.
+Vérifiez que `db` est `healthy` et que `api` est démarré. Ouvrez [l’accueil du site](http://127.0.0.1:8080/) dans le navigateur, puis effectuez une lecture API qui interroge la base.
 
     Invoke-RestMethod 'http://127.0.0.1:8080/api/jeux'
 
@@ -72,7 +72,7 @@ Lorsque MariaDB est saine et depuis un terminal interactif, lancez le provisionn
 
 Le script demande l’adresse e-mail, le nom et un mot de passe de 16 à 48 caractères avec confirmation masquée. Il produit un hachage salé dans le format déjà reconnu par l’API et insère le premier compte de rôle `Admin` via le socket local du conteneur MariaDB. Le mot de passe n’apparaît ni dans les arguments de commande ni dans le SQL transmis. Exécutez le provisionnement avec un seul opérateur. Si un administrateur existe déjà ou si l’e-mail est pris, le script conserve les comptes présents.
 
-Connectez-vous via `POST /api/login`, avec un corps JSON contenant `email` et `pwd`. Le client HTTP doit conserver les cookies de réponse pour les appels administrateur suivants, comme `GET /api/utilisateur/me` et `POST /api/jeux`. Réservez ce profil HTTP aux accès locaux et aux essais. Avant une exposition réseau, validez la terminaison TLS, les sujets d’authentification restant ouverts dans l’audit et les mises à jour de sécurité des dépendances signalées lors du build. [Avis .NET](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) · [Avis MySqlConnector](https://github.com/advisories/GHSA-473q-m89c-ghf8)
+Sur le site, ouvrez **Se connecter** avec ce compte pour afficher le lien **Administration**. Pour un client REST, envoyez `POST /api/login` avec un corps JSON contenant `email` et `pwd`, puis conservez les cookies de réponse pour les appels protégés. Ce profil HTTP est prévu pour les accès locaux et les essais. Les limites de déploiement et les avertissements de dépendances figurent dans le [README](../README.md#known-limitations).
 
 ## Arrêter, redémarrer et consulter les journaux
 
@@ -92,7 +92,7 @@ Connectez-vous via `POST /api/login`, avec un corps JSON contenant `email` et `p
 | Un secret est indiqué comme manquant | Vérifiez les deux options `--env-file`, le nom des variables et `docker compose @stack config --quiet`. |
 | MariaDB reste en initialisation | Inspectez `docker compose @stack ps` puis `docker compose @stack logs --tail 100 db`. |
 | API démarrée mais lecture indisponible | Consultez les logs API, l’état de MariaDB et la cohérence des identifiants avec le volume. |
-| Échec de restauration NuGet | Vérifiez l’accès de Docker à NuGet. Les références OWIN héritées peuvent produire `NU1701` pendant le build. |
+| Échec de restauration NuGet | Vérifiez l’accès de Docker à NuGet. |
 | Échec à la première connexion | Vérifiez que le premier administrateur a été créé pour ce projet et que le client conserve les cookies. |
 
 ## Reproduire sur une installation distincte
@@ -106,3 +106,5 @@ Gardez le déploiement courant en place. Choisissez un nouveau nom de projet, un
     python database/bootstrap-admin.py --project-name aux-claviers-citoyens-repro --env-file .env.repro.local
 
 Pour arrêter cette installation d’essai, exécutez `docker compose @repro down`. Elle pourra reprendre son volume plus tard. Pour un nouvel essai vide, attribuez un autre nom de projet et un autre port. Cette procédure ne réutilise ni un volume existant ni un export contenant des données.
+
+Pour les vérifications automatisées, lancez `pwsh -File .\tests\Invoke-MvcRegression.ps1` depuis la racine. Le script crée un autre projet Compose et supprime ses propres conteneurs et son volume après les tests.

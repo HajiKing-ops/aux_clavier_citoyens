@@ -1,105 +1,48 @@
 # Aux Claviers Citoyens
 
-## 1. Project overview
+Aux Claviers Citoyens is an esports tournament application for the BTS SIO SLAM E6 examination. The project implements the existing competition workflows from the *Cahier des charges développement – Aux Claviers Citoyens v2.2* with an ASP.NET Core MVC website and the original REST API.
 
-Aux Claviers Citoyens is a BTS SIO SLAM educational project built around the *Cahier des charges développement – Aux Claviers Citoyens v2.2*. The brief calls for an esports tournament application that organizers can use to manage competitors, schedule matches, and record results. This repository provides the ASP.NET Core Web API, the MariaDB schema, and a Docker Compose deployment. Spectators can browse competition data. Administrators manage the competition and record each team's score.
+## Features
 
-## 2. Features
-
-| Module | Implemented behavior |
+| Module | What you can do |
 | --- | --- |
-| Authentication and users | Log in and out, look up user profiles, update your own profile or password, and let administrators provision visitor accounts. |
-| Games | List, view, create, update, and delete game records. A tournament references one game. |
-| Tournaments | Manage tournament details, team capacity, and the planned, in-progress, and finished lifecycle. |
-| Players | Manage player profiles with a unique pseudonym and an optional avatar. Players can be reused across tournaments. |
-| Teams and memberships | Register and rename tournament teams, add or remove players, and view team rosters. |
-| Rounds | List and inspect rounds, create rounds in a batch, and delete empty rounds. |
-| Matches and scores | List and inspect matches, create single or multiple matches within a round, delete matches, and record a score for each participating team. |
+| Public website | Browse games, players, tournaments, team rosters, rounds, matches and scores in French. |
+| Accounts | Sign in, sign out, view or edit your profile and look up accounts by ID. Administrators can create visitor accounts. |
+| Games and players | Create, edit and delete games and players, subject to tournament and roster dependencies. |
+| Tournaments | Manage tournament details, set the team capacity at creation and advance the status from planned to in progress to finished. |
+| Teams and rosters | Register and rename teams, manage their players and delete teams without matches. |
+| Rounds and matches | Create rounds, schedule single or batch matches, update the score of a participating team and delete matches or empty rounds. |
 
-## 3. Technology stack
+## Architecture
 
-| Technology | Version or configuration |
-| --- | --- |
-| C# and ASP.NET Core Web API | `net10.0`, with nullable reference types and implicit usings enabled. The Docker build uses SDK `10.0.402` and ASP.NET Core Runtime `10.0.12`. |
-| EF Core and MariaDB access | EF Core `9.0.0` and MySqlConnector `2.4.0` in the resolved build, through `Pomelo.EntityFrameworkCore.MySql` `9.0.0`. |
-| Authentication and OpenAPI | `Microsoft.AspNetCore.Authentication.JwtBearer` and `Microsoft.AspNetCore.OpenApi`, both `10.0.12`. The project still references the legacy `Microsoft.Owin.Security.Cookies` `4.2.3` package. |
-| Database | Official MariaDB `11.4` image pinned by digest. Integration tests used `11.4.13` with InnoDB and `utf8mb4_general_ci`. |
-| Deployment | Docker Compose with a multi-stage Linux API image. Python 3 and its standard library are used for first-administrator provisioning. |
-
-The declared versions are in the [project file](Aux_Claviers_Citoyens.Api/Aux_Claviers_Citoyens.Api/Aux_Claviers_Citoyens.Api.csproj). The pinned images are in the [Dockerfile](Aux_Claviers_Citoyens.Api/Aux_Claviers_Citoyens.Api/Dockerfile) and [Compose configuration](compose.yaml).
-
-## 4. Software architecture
-
-The main request path runs from a controller through a service and a repository to EF Core. [Program.cs](Aux_Claviers_Citoyens.Api/Aux_Claviers_Citoyens.Api/Program.cs) wires up authentication, authorization, controller routing, and scoped dependencies, including the MariaDB-backed `AppDbContext`.
+Both controller families call the same scoped Models. A Model owns the EF Core queries, business rules and writes for its domain. It returns DTOs and an operation result. A web controller renders a Razor view or redirects with feedback. An API controller translates the result to the original HTTP status and JSON or text body.
 
 ```mermaid
 flowchart LR
-    Client["HTTP client"] --> Pipeline["ASP.NET Core middleware"]
-    Pipeline --> Controller["Controllers"]
-    Controller --> Service["Services via interfaces"]
-    Service --> Repository["Repositories via interfaces"]
-    Repository --> Context["AppDbContext / EF Core"]
-    Context --> Database[("MariaDB")]
-    Service --> Result["DTOs and ServiceResult"]
-    Result --> Controller
-    Controller -->|HTTP response| Client
-    Pipeline -.->|Login and logout| Auth["AuthController and RoleService"]
-    Auth --> Context
+    Browser["Browser"] --> Web["MVC web controllers"]
+    Client["API client"] --> Api["REST controllers"]
+    Web --> Models["Domain Models"]
+    Api --> Models
+    Models --> DbContext["AppDbContext and EF Core"]
+    DbContext --> MariaDB[("MariaDB")]
+    Web --> Views["French Razor Views"]
 ```
 
-| Component | Responsibility |
+| Path | Contents |
 | --- | --- |
-| `Controllers/` | Define routes, receive inputs, apply authorization attributes, and translate operation results into HTTP statuses and response bodies. |
-| `Services/` | Implement business validation and orchestration. Map persisted entities to response DTOs and coordinate calls to repositories. |
-| `Repository/` | Implement async LINQ queries, persistence, and transactions for multi-step changes. |
-| `Interface/` | Define the service and repository contracts registered with dependency injection. |
-| `DTOs/` | Represent request and response shapes. Response DTOs omit stored passwords and token records. |
-| `Models/` | Represent MariaDB entities and mapped columns. |
-| `Results/` | `ServiceResult<T>` carries success, optional data, and an error code. `ServiceResult` is used for operations that do not return data. |
-| `Data/AppDbContext.cs` | Exposes the 12 entity sets and defines composite keys and relationships through EF Core. |
-| `Helpers/` and `Enums/` | Implement password hashing and JWT operations, and define the tournament status values. |
+| `Aux_Claviers_Citoyens.Api/Aux_Claviers_Citoyens.Api/` | The single ASP.NET Core `net10.0` project, including `Program.cs`, the Dockerfile and the folders below. |
+| `Controllers/Api/` and `Controllers/Web/` | Existing REST endpoints, public pages, account pages and protected administration. |
+| `Models/` and `Models/Entities/` | Eight domain Models, the match display data type and the EF Core entities. |
+| `Views/` | Public, account and administration pages plus `Shared/_Layout.cshtml` and shared partials. |
+| `Data/`, `DTOs/`, `Results/`, `Helpers/`, `Enums/` | Database mapping, transport objects, operation results, authentication helpers and tournament statuses. |
+| `wwwroot/` | Site stylesheet and vanilla JavaScript for administrative match rows and confirmations. Images use URLs stored with game, team and player records. |
+| `database/`, `compose.yaml` | MariaDB schema, initial administrator provisioning and the isolated service/volume configuration. |
+| `tests/` | Isolated Compose regression suite with optional real-browser checks. |
+| `docs/` | [Deployment](docs/deployment.md), [MVC architecture](docs/MVC-Architecture.md) and [E6 maintenance guide](docs/Guide-Maintenance-E6.md). |
 
-Authentication is an exception to the usual layering. The login and logout actions use `AppDbContext` directly, and role resolution uses a context query.
+The project targets .NET 10 and uses EF Core 9 through the Pomelo MariaDB provider. The deployment pins MariaDB 11.4 and the .NET SDK and runtime images. Version declarations are in the [project file](Aux_Claviers_Citoyens.Api/Aux_Claviers_Citoyens.Api/Aux_Claviers_Citoyens.Api.csproj) and [Compose configuration](compose.yaml).
 
-**Example request lifecycle.** On `PATCH /api/tournois/{idTournoi}/matchs/{idMatch}/equipes/{idEquipe}/score`, the middleware authenticates the JWT and checks the `Administrateur` role. `MatchController` binds the score DTO and calls `IMatchService`. `MatchService` validates the IDs and score, checks that the tournament is in progress, and resolves the match and team participation. `IMatchRepository` loads and saves that participation through EF Core. The controller maps the `ServiceResult` to an HTTP response, such as `200` on success, `404` for a missing participation, or `409` when the tournament is outside the scoring state.
-
-## 5. Project structure
-
-```text
-.
-├── .env                              # Shareable Compose defaults
-├── .env.compose.example              # Template for private local settings
-├── .gitignore
-├── README.md
-├── compose.yaml
-├── database/
-│   ├── bootstrap-admin.py
-│   └── init.sql
-├── docs/
-│   └── deployment.md
-└── Aux_Claviers_Citoyens.Api/
-    ├── Aux_Claviers_Citoyens.Api.slnx
-    └── Aux_Claviers_Citoyens.Api/
-        ├── .dockerignore
-        ├── Aux_Claviers_Citoyens.Api.csproj
-        ├── Dockerfile
-        ├── Program.cs
-        ├── appsettings.json
-        ├── appsettings.Development.json
-        ├── Properties/
-        ├── Controllers/
-        ├── Services/
-        ├── Repository/
-        ├── Interface/
-        ├── DTOs/
-        ├── Models/
-        ├── Results/
-        ├── Data/
-        ├── Helpers/
-        └── Enums/
-```
-
-## 6. Database architecture
+## Database architecture
 
 [database/init.sql](database/init.sql) is the initialization schema for a fresh Compose volume. It defines 12 InnoDB tables using `utf8mb4` and `utf8mb4_general_ci`. It creates the schema without seeding accounts or tournament data. The API generates UUIDs for games, tournaments, and teams. MariaDB generates integer IDs for users, players, events, rounds, matches, and refresh-token records.
 
@@ -137,7 +80,7 @@ The schema uses restrictive foreign keys. Repositories handle dependent deletion
 
 **Match scores and tournament points.** `participer.score` is the result recorded for one team in one match. A match creation request must name exactly two distinct teams, and their initial scores are zero. `equipe.point_equipe` represents tournament points, and `proposer.point_jeu` models game-specific event values. Updating a match score does not award points or compute rankings.
 
-## 7. API documentation
+## REST API
 
 The default Compose base URL is `http://127.0.0.1:8080`. The tables list the exact controller routes. **Public** routes allow anonymous access. **Authenticated** routes require an access token. **Admin** routes require the `Administrateur` role. Protected routes can return `401` at authentication and admin routes can return `403` for an authenticated caller without the role. The tables list normal successes and relevant caller errors. Unexpected failures can produce `500`.
 
@@ -289,20 +232,18 @@ The `200 OK` response describes the updated round. The `matchs` array contains m
 
 After starting the tournament with `PATCH /api/tournois/11111111-1111-4111-8111-111111111111` and `{"status_tournoi": 1}`, send `{"score": 7}` to `PATCH /api/tournois/11111111-1111-4111-8111-111111111111/matchs/19/equipes/22222222-2222-4222-8222-222222222222/score`. The successful response is `200 OK` with the string body `Le score de l'équipe a été mis à jour avec succès`.
 
-## 8. Authentication and security
+## Authentication and access
 
-- **JWT and cookies.** Login issues an HMAC-SHA256 access JWT containing user ID, role, and email. The JWT bearer middleware checks the signing key, issuer, audience, and expiry with zero clock skew. It reads the token from the `AccessToken` cookie when present. Compose defaults the JWT lifetime to 15 minutes. The access cookie itself is fixed at 15 minutes. The refresh cookie and its database expiry are set to seven days. The two cookies use `HttpOnly` and `SameSite=Strict`. The database stores a SHA-256 hash of the random refresh token.
-- **Passwords and roles.** The app stores salted PBKDF2-HMAC-SHA256 password hashes with 100,000 iterations. User creation and password changes enforce the 8–48 character range. The bootstrap script requires 16–48 characters. The database role `Admin` maps to the JWT role `Administrateur`. The other recognized roles are `Joueur` and `Visiteur`. Accounts created through the API receive `Visiteur`. Tournament data mutations require admin authorization, while authenticated users can update their own account.
-- **Input and persistence.** ASP.NET Core handles binding and services check IDs, required fields, lengths, duplicates, ownership of nested resources, and score values. The user API checks required email fields and length, and media fields are checked for presence or length where required. General email and URL format validation is still pending. EF Core and Pomelo translate typed LINQ queries and parameterize variable inputs. The SQL schema adds foreign keys and uniqueness constraints.
-- **Container isolation and configuration.** Compose uses a dedicated MariaDB account on the project network. The database has no published host port and the API process runs as a non-root user. Compose injects the connection string and JWT configuration through environment variables. Local appsettings and private exports are excluded from the Docker build.
-- **Security gaps.** Both cookies currently omit `Secure`. Logout clears the cookies and revokes the refresh record, but an already issued access JWT remains valid until expiry. The API has no refresh endpoint, explicit antiforgery protection, or login rate limiting. The CORS policy configures neither a list of allowed origins nor credentialed cross-origin requests. Authenticated users can look up another account's email and name. Use deployment-specific secrets and never reuse values from the tracked local configuration.
+The website and API share account verification, role mapping and the existing password hash format. The login actions issue JWT access and refresh cookies. The database stores a hash of the refresh token. The API accepts either the access cookie or the `Authorization: Bearer` header and retains its 401 and 403 behavior.
 
-## 9. Installation and deployment
+The website redirects unauthenticated visitors to the French sign-in page when they visit a protected web route. Administration actions require `Administrateur` on the server. All state-changing HTML forms require an anti-forgery token. Logout clears the browser cookies and revokes the stored refresh token when present.
 
-Use Docker Desktop in Linux container mode or Docker Engine with Compose. The first build needs registry and NuGet access. Have an available host port and Python 3 for administrator provisioning.
+## Installation with Docker Compose
 
-1. Copy [.env.compose.example](.env.compose.example) to `.env.compose.local`. Set distinct `MARIADB_ROOT_PASSWORD`, `MARIADB_PASSWORD`, and `JWT_KEY` values using at least 32 random bytes each, encoded as hexadecimal. Override `API_HOST_PORT` if 8080 is occupied. Keep the local file private.
-2. Run the following from the repository root in PowerShell. MariaDB imports [database/init.sql](database/init.sql) on a fresh volume, and Compose waits for database health before starting the API.
+Install Docker with Compose and Python 3 for administrator provisioning. Run the following commands in PowerShell from the repository root.
+
+1. Copy [.env.compose.example](.env.compose.example) to `.env.compose.local`. Set `MARIADB_ROOT_PASSWORD`, `MARIADB_PASSWORD` and `JWT_KEY` to distinct random values of at least 32 bytes encoded as hexadecimal. The [deployment guide](docs/deployment.md) includes a command to generate the file directly. Set `API_HOST_PORT` to an available port if 8080 is already in use.
+2. Start the website and MariaDB on a new named Compose project. MariaDB initializes its schema only when the project's database volume is first created.
 
    ```powershell
    $project = 'aux-claviers-citoyens'
@@ -312,35 +253,43 @@ Use Docker Desktop in Linux container mode or Docker Engine with Compose. The fi
    docker compose @stack ps
    ```
 
-3. Provision the first administrator in an interactive terminal. Then check the public games endpoint. Use your selected port if you overrode the default.
+3. Provision the first administrator from an interactive terminal. The script asks for the email, name and a password of 16 to 48 characters.
 
    ```powershell
    python database/bootstrap-admin.py --project-name $project --env-file .env.compose.local
-   Invoke-RestMethod 'http://127.0.0.1:8080/api/jeux'
    ```
 
-4. Stop the containers with `docker compose @stack stop` or remove them with `docker compose @stack down`. Both commands keep the volume when used as shown. Run `up` with the same project name to reuse the database.
+4. Open [the website](http://127.0.0.1:8080/) and sign in through **Se connecter**. Change the URL port if you overrode `API_HOST_PORT`. The same server exposes the REST API under `/api`.
 
-See the [deployment guide](docs/deployment.md) for secret generation, environment settings, logs, troubleshooting, and a separate fresh installation.
+Use `docker compose @stack stop` to stop the stack and `docker compose @stack start` to resume it. `docker compose @stack down` retains the named database volume.
 
-## 10. Testing and validation
+### E6 demonstration
 
-| Evidence | What it covers |
-| --- | --- |
-| Pre-deployment audit | Source-level architecture, security and database review, requirements traceability against v2.2, and functional checks on disposable MariaDB. |
-| Phase 1 remediation | Composite keys for participation and event rules, dependency-safe deletions, tracked player updates, default visitor role on user creation, and corrected validation responses. The report recorded 86 post-change checks, 85 of which were also run before the fixes, plus a separate EF model probe. |
-| Docker integration report | **121 successful checks** across two isolated Compose projects. Covered image build, database startup and initialization, authentication and authorization, tournament workflows, French error messages, data retention after restart and container recreation, and setup on a fresh volume. |
+1. Open **Administration** and add a game and two players.
+2. Create a tournament with a capacity of two teams. Open **Gérer les équipes**, register two teams and add a player to each team.
+3. Open **Gérer les manches et matchs**, create a round and schedule two matches with different numbers. Use **Ajouter un autre match** to submit both matches together.
+4. Set the tournament to **En cours**. Save one team's score in one match, then open the public **Matchs et scores** page to show the change and see that the other match retained its score.
+5. Create a visitor account in **Administration**, sign out and sign in as that visitor to demonstrate the protected administration routes.
 
-These are recorded integration checks using synthetic data on disposable databases. The repository contains no automated unit test project. The Docker report recorded a successful `dotnet build` with 16 warnings.
+## Build and regression tests
 
-## 11. Known limitations and future improvements
+Use the .NET 10 SDK or a newer SDK that supports `net10.0`. Run the following commands in PowerShell from the repository root.
 
-- **Points and ranking.** The schema defines events and per-game point values. Event management, awarding points, and calculating rankings are pending.
-- **Concurrency.** Sequential validation checks enforce capacity and a single team membership per tournament. Concurrent requests can bypass those application-level checks. Database uniqueness constraints protect their declared keys, but some racing duplicates can still return `500` instead of `409`.
-- **Authentication and production deployment.** The shipped profile serves HTTP on the host's loopback interface. Public deployment requires TLS, secure cookie settings, a deliberate session and revocation policy, and a review of CSRF, CORS, and profile exposure.
-- **Dependencies.** The Docker build reported `NU1903` for `Microsoft.Bcl.Cryptography` `10.0.2` and `NU1902` for `MySqlConnector` `2.4.0`. It also reported legacy OWIN compatibility and obsolete PBKDF2 constructor warnings. [Microsoft .NET advisory](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) · [MySqlConnector advisory](https://github.com/advisories/GHSA-473q-m89c-ghf8)
-- **Differences from v2.2.** The brief describes a session created on the first API consultation, with authentication stored in that session. The implementation uses JWT cookies issued on login and administrator-only account creation. The API uses three numeric tournament states and ISO 8601 timestamps, while the brief describes a Boolean state and day/month/year dates. It generates round and match IDs on the server, and a round exposes its number and match IDs. The brief describes IDs in creation inputs and a name in the round list. Score updates require an in-progress tournament. There is no separate match state to enforce the brief's in-progress match condition.
+```powershell
+dotnet build .\Aux_Claviers_Citoyens.Api\Aux_Claviers_Citoyens.Api.slnx
+pwsh -File .\tests\Invoke-MvcRegression.ps1
+```
 
-## 12. Author and educational context
+The regression runner generates its own secrets and uses a unique Compose project and database volume. It covers the API contracts, Razor flows, roles, anti-forgery validation, French messages, database rollback and persistence after restarting Compose. It briefly revokes write permission on its own database to verify a rollback after match IDs are generated. To include Chrome checks and screenshots at 390 × 844 and 1440 × 900, install Python Playwright and Google Chrome, then add `-Browser` to the script command.
 
-Aux Claviers Citoyens is an educational project for the French **BTS Services informatiques aux organisations**, **Solutions logicielles et applications métiers (SIO SLAM)** specialization. It applies API design, relational modeling, authorization, and container deployment to an esports tournament workflow. See the repository's Git history for contributor attribution.
+The final migration run passed **167 checks**, including all 38 REST operations, protected Razor workflows and Chrome browser checks. The build completed with zero errors.
+
+## Known limitations
+
+- The application checks team capacity and duplicate membership before saving. Simultaneous requests may bypass those checks, and racing duplicates against a unique key can result in HTTP 500.
+- The Compose profile binds to loopback over HTTP. The existing API cookies keep their original flags and JWT behavior. A signed access token remains usable until expiration even after logout. The application does not implement a token refresh endpoint.
+- Event scoring and automatic rankings are outside the implemented competition rules. Match scores belong to individual team participations.
+- The build still reports dependency advisories for `Microsoft.Bcl.Cryptography` 10.0.2 and `MySqlConnector` 2.4.0, plus existing warnings for the PBKDF2 constructor. [Microsoft .NET advisory](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) · [MySqlConnector advisory](https://github.com/advisories/GHSA-473q-m89c-ghf8)
+- The repository documents v2.2 requirements and prior audits in its history and application documentation. It does not include standalone copies of the brief or the audit reports.
+
+The migration also corrected an existing status read error. MariaDB stores the value `2` for a finished tournament in `TINYINT(1)`. Reading the column as a number preserves that value and prevents reopening a finished tournament. The database schema is unchanged.
