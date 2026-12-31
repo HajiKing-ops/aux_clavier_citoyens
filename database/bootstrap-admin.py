@@ -27,7 +27,7 @@ def initialize_admin(project_name, env_file, email, name, password):
     if not 16 <= len(password) <= 48 or password.isspace():
         raise ValueError("Le mot de passe doit comporter entre 16 et 48 caractères.")
 
-    # Format lu par PasswordHelper : sel (16 octets), puis PBKDF2-SHA256 (48 octets).
+    # PasswordHelper reads a 16-byte salt followed by a 48-byte PBKDF2-SHA256 hash.
     salt = secrets.token_bytes(16)
     digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 100000, 48)
     stored = base64.b64encode(salt + digest).decode("ascii")

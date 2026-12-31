@@ -1,4 +1,4 @@
--- Schéma MariaDB sans données. L’ordre respecte les clés étrangères.
+-- Creates the empty schema in foreign-key order.
 
 CREATE TABLE `utilisateur` (
   `Id` int(11) NOT NULL AUTO_INCREMENT,

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Aux_Claviers_Citoyens.Api.Controllers.Web;
 
 [Authorize]
+[ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
 [Route("compte")]
 public class UtilisateurController(UtilisateurModel utilisateurs) : WebController
 {

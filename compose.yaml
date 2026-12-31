@@ -19,7 +19,7 @@ services:
 
   db:
     image: mariadb:11.4@sha256:1292844148b311e4ed4300022a996d39083f415a963e970cf47cad1b3b18e3a6
-    # Conserve la résolution des noms de tables du schéma Windows.
+    # Preserves case-insensitive table names from the Windows schema.
     command: ["--lower-case-table-names=1"]
     environment:
       MARIADB_DATABASE: "${MARIADB_DATABASE:?Nom de base requis}"

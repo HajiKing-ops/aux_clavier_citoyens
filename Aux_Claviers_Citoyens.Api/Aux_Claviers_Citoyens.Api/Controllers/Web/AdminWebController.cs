@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Aux_Claviers_Citoyens.Api.Controllers.Web;
 
 [Authorize(Roles = "Administrateur")]
+[ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
 public abstract class AdminWebController : WebController
 {
     // Carries operation feedback across a redirect to the management page.

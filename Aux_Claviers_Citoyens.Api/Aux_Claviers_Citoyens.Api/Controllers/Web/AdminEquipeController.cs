@@ -40,6 +40,7 @@ public class AdminEquipeController(EquipeModel equipes, JoueurModel joueurs) : A
         return View(result.Data);
     }
 
+    // Renames a team within its tournament.
     [HttpPost("{idEquipe}/modifier")]
     public async Task<IActionResult> Modifier([FromRoute] string idTournoi, [FromRoute] string idEquipe, UpdateEquipeDto request)
     {
@@ -48,6 +49,7 @@ public class AdminEquipeController(EquipeModel equipes, JoueurModel joueurs) : A
         return RedirectToAction(nameof(Gerer), new { idTournoi, idEquipe });
     }
 
+    // Removes an unused team through the model's match dependency check.
     [HttpPost("{idEquipe}/supprimer")]
     public async Task<IActionResult> Supprimer([FromRoute] string idTournoi, [FromRoute] string idEquipe)
     {
