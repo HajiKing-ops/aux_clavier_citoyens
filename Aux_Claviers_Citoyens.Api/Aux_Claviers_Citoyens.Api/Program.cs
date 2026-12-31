@@ -33,8 +33,7 @@ builder.Services.AddScoped<UtilisateurModel>();
 builder.Services.AddScoped<JeuModel>();
 builder.Services.AddScoped<JoueurModel>();
 builder.Services.AddScoped<TournoiModel>();
-builder.Services.AddScoped<	IEquipeService, EquipeService>();
-builder.Services.AddScoped<	IEquipeRepository, EquipeRepository>();
+builder.Services.AddScoped<EquipeModel>();
 builder.Services.AddScoped<	IRoundService, RoundService>();
 builder.Services.AddScoped<	IRoundRepository, RoundRepository>();
 

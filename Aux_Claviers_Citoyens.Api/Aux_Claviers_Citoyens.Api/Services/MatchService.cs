@@ -11,14 +11,14 @@ namespace Aux_Claviers_Citoyens.Api.Services
     {
         private readonly IMatchRepository _matchRepository;
         private readonly IRoundRepository _roundRepository;
-        private readonly IEquipeRepository _equipeRepository;
+        private readonly EquipeModel _equipeModel;
         private readonly TournoiModel _tournoiModel;
-        public MatchService(IMatchRepository matchRepository, TournoiModel tournoiModel, IRoundRepository roundRepository, IEquipeRepository equipeRepository)
+        public MatchService(IMatchRepository matchRepository, TournoiModel tournoiModel, IRoundRepository roundRepository, EquipeModel equipeModel)
         {
             _matchRepository = matchRepository;
             _tournoiModel = tournoiModel;
             _roundRepository = roundRepository;
-            _equipeRepository = equipeRepository;
+            _equipeModel = equipeModel;
         }
         public async Task<ServiceResult<MatchResponseDto>> GetMatchByIdAsync(string idTournoi, int idMatch)
         {
@@ -223,7 +223,7 @@ namespace Aux_Claviers_Citoyens.Api.Services
                 }
                 foreach(var idEquipe in match.equipes)
                 {
-                    var equipe = await _equipeRepository.GetEquipeByIdAsync(idTournoi,idEquipe);
+                    var equipe = await _equipeModel.FindEntityAsync(idTournoi,idEquipe);
                     if(equipe == null)
                     {
                         return new ServiceResult<RoundResponseDto>
