@@ -1,0 +1,22 @@
+@model EquipeDetailsDto
+@{
+    ViewData["Title"] = Model.nom_equipe;
+}
+<a class="back" asp-action="Index" asp-route-idTournoi="@Model.Id_tournoi">← Équipes du tournoi</a>
+<h1>@Model.nom_equipe</h1>
+<div class="media">
+    <partial name="_Image" model="Model.url_image_equipe" />
+</div>
+<section class="section">
+    <h2>Effectif</h2>
+    @if (Model.joueurs.Count == 0)
+    {
+        <p class="empty">Aucun joueur dans cette équipe.</p>
+    }
+    <ul class="record-list">
+        @foreach (var joueur in Model.joueurs)
+        {
+            <li><a asp-controller="Joueur" asp-action="Details" asp-route-idJoueur="@joueur.Id_joueurs">@joueur.pseudo</a></li>
+        }
+    </ul>
+</section>

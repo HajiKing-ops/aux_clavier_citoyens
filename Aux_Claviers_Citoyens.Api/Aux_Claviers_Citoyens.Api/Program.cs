@@ -1,6 +1,7 @@
 using Aux_Claviers_Citoyens.Api.Data;
 using Aux_Claviers_Citoyens.Api.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using MySqlConnector;
@@ -12,7 +13,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
     // The existing status column stores three numeric values in TINYINT(1).
-    var connectionString = new MySqlConnectionStringBuilder(builder.Configuration.GetConnectionString("DefaultConnection"))
+    var configuredConnection = builder.Configuration.GetConnectionString("DefaultConnection")
+        ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
+    var connectionString = new MySqlConnectionStringBuilder(configuredConnection)
     {
         TreatTinyAsBoolean = false
     }.ConnectionString;
@@ -74,7 +77,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
         options.Events = new JwtBearerEvents
         {
-            // Reading JWt from the HttpOnly AccessToken cookie
+            // Read the JWT cookie before the standard Authorization header fallback.
             OnMessageReceived = context =>
             {
                 var accessToken = context.Request.Cookies[AuthModel.AccessTokenCookie];
@@ -85,7 +88,17 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 return Task.CompletedTask;
 
             },
-           
+            OnChallenge = context =>
+            {
+                if (!context.Request.Path.StartsWithSegments("/api"))
+                {
+                    context.HandleResponse();
+                    var returnUrl = context.Request.GetEncodedPathAndQuery();
+                    var query = QueryString.Create("returnUrl", returnUrl);
+                    context.Response.Redirect(context.Request.PathBase + "/connexion" + query);
+                }
+                return Task.CompletedTask;
+            }
         };
 
     });
@@ -93,7 +106,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddAuthorization();
 
 
-builder.Services.AddControllers();
+builder.Services.AddControllersWithViews();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
@@ -109,9 +122,17 @@ if (app.Configuration.GetValue("Deployment:UseHttpsRedirection", true))
 {
     app.UseHttpsRedirection();
 }
-app.UseCors("AllowFlutterWeb"); // Apply CORS before authentication
+app.UseStaticFiles();
+app.UseWhen(context => !context.Request.Path.StartsWithSegments("/api"), web =>
+{
+    if (!app.Environment.IsDevelopment())
+        web.UseExceptionHandler("/erreur/500");
+    web.UseStatusCodePagesWithReExecute("/erreur/{0}");
+});
 
-app.UseAuthentication(); //  Validate the JWT from the AccessToken cookie
+app.UseRouting();
+app.UseCors("AllowFlutterWeb");
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

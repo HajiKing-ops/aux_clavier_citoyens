@@ -1,0 +1,18 @@
+@model List<TournoiResponseDto>
+@{
+    ViewData["Title"] = "Accueil";
+}
+<section class="hero">
+    <div>
+        <h1>Aux Claviers<br />Citoyens</h1>
+        <p>Consultez les tournois, les équipes inscrites et les résultats des matchs.</p>
+        <div class="actions">
+            <a class="button" asp-controller="Tournoi" asp-action="Index">Voir les tournois</a>
+            <a class="button button-quiet" asp-controller="Jeu" asp-action="Index">Parcourir les jeux</a>
+        </div>
+    </div>
+</section>
+<section class="section">
+    <h2>Tournois</h2>
+    <partial name="_Tournois" model="Model" />
+</section>

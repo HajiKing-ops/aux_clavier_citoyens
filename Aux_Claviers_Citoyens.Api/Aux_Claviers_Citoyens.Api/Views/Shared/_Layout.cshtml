@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · Aux Claviers Citoyens</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <header class="site-header">
+        <div class="shell header-inner">
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark" aria-hidden="true">⌨</span>
+                <span>Aux Claviers<br />Citoyens</span>
+            </a>
+            <nav class="site-nav" aria-label="Navigation principale">
+                <a asp-controller="Tournoi" asp-action="Index">Tournois</a>
+                <a asp-controller="Jeu" asp-action="Index">Jeux</a>
+                <a asp-controller="Joueur" asp-action="Index">Joueurs</a>
+            </nav>
+            <div class="session">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Utilisateur" asp-action="Profil">Mon compte</a>
+                    <form asp-controller="Auth" asp-action="Deconnexion" method="post">
+                        <button class="button button-quiet" type="submit">Se déconnecter</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="button button-quiet" asp-controller="Auth" asp-action="Connexion">Se connecter</a>
+                }
+            </div>
+        </div>
+    </header>
+    <main id="contenu" class="shell page">
+        @if (TempData["Succes"] is string succes)
+        {
+            <p class="notice notice-ok" role="status">@succes</p>
+        }
+        @if (TempData["Erreur"] is string erreur)
+        {
+            <p class="notice notice-error" role="alert">@erreur</p>
+        }
+        @RenderBody()
+    </main>
+    <footer class="site-footer">
+        <div class="shell">Aux Claviers Citoyens <span>Gestion de tournois de jeux vidéo</span></div>
+    </footer>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

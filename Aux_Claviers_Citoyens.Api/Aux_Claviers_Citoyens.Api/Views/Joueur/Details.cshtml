@@ -1,0 +1,9 @@
+@model JoueurResponseDto
+@{
+    ViewData["Title"] = Model.pseudo;
+}
+<a class="back" asp-action="Index">← Tous les joueurs</a>
+<h1>@Model.pseudo</h1>
+<div class="avatar">
+    <partial name="_Image" model="Model.url_avatar" />
+</div>

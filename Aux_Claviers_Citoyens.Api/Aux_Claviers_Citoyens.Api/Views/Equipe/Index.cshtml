@@ -1,0 +1,20 @@
+@model List<EquipeResponseDto>
+@{
+    ViewData["Title"] = "Équipes inscrites";
+    var idTournoi = ViewData["IdTournoi"];
+}
+<a class="back" asp-controller="Tournoi" asp-action="Details" asp-route-idTournoi="@idTournoi">← Retour au tournoi</a>
+<h1>Équipes inscrites</h1>
+@if (Model.Count == 0)
+{
+    <p class="empty">Aucune équipe inscrite à ce tournoi.</p>
+}
+<div class="cards">
+    @foreach (var equipe in Model)
+    {
+        <article class="card">
+            <partial name="_Image" model="equipe.url_image_equipe" />
+            <h2><a asp-action="Details" asp-route-idTournoi="@idTournoi" asp-route-idEquipe="@equipe.Id_equipe">@equipe.nom_equipe</a></h2>
+        </article>
+    }
+</div>

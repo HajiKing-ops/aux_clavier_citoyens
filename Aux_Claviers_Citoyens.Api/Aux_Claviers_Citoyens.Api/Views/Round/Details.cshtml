@@ -1,0 +1,17 @@
+@model RoundResponseDto
+@{
+    ViewData["Title"] = $"Manche {Model.numero_round}";
+    var matchs = (List<MatchResponseDto>)ViewData["Matchs"]!;
+}
+<a class="back" asp-action="Index" asp-route-idTournoi="@Model.Id_tournoi">← Manches du tournoi</a>
+<h1>Manche @Model.numero_round</h1>
+@if (matchs.Count == 0)
+{
+    <p class="empty">Aucun match dans cette manche.</p>
+}
+<ul class="record-list">
+    @foreach (var match in matchs)
+    {
+        <li><a asp-controller="Match" asp-action="Details" asp-route-idTournoi="@Model.Id_tournoi" asp-route-idMatch="@match.idMatch">Match @match.numeroMatch</a></li>
+    }
+</ul>

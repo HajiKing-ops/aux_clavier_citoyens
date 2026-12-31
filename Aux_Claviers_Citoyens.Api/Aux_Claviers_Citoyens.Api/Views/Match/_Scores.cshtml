@@ -1,0 +1,21 @@
+@model AffichageMatchs
+<div class="cards section">
+    @foreach (var match in Model.Matchs)
+    {
+        var numeroRound = Model.Rounds.Find(r => r.id == match.idRound)?.numero_round;
+        <article class="card">
+            @if (numeroRound != null)
+            {
+                <p class="meta">Manche @numeroRound</p>
+            }
+            <h2><a asp-action="Details" asp-route-idTournoi="@Model.IdTournoi" asp-route-idMatch="@match.idMatch">Match @match.numeroMatch</a></h2>
+            <dl class="score-list">
+                @foreach (var participation in match.equipes)
+                {
+                    var equipe = Model.Equipes.Find(e => e.Id_equipe == participation.idEquipe);
+                    <div><dt>@(equipe?.nom_equipe ?? "Équipe indisponible")</dt><dd>@participation.score</dd></div>
+                }
+            </dl>
+        </article>
+    }
+</div>

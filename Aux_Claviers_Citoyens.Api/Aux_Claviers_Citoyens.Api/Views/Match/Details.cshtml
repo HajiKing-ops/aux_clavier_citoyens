@@ -1,0 +1,9 @@
+@model AffichageMatchs
+@{
+    var match = Model.Matchs[0];
+    ViewData["Title"] = $"Match {match.numeroMatch}";
+}
+<a class="back" asp-action="Index" asp-route-idTournoi="@Model.IdTournoi">← Tous les matchs</a>
+<h1>Match @match.numeroMatch</h1>
+<a class="button button-quiet" asp-controller="Round" asp-action="Details" asp-route-idTournoi="@Model.IdTournoi" asp-route-idRound="@match.idRound">Voir la manche</a>
+<partial name="_Scores" model="Model" />

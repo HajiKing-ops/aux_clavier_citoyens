@@ -1,0 +1,5 @@
+@model string
+@if (Images.WebUrl(Model) is { } url)
+{
+    <img class="record-image" src="@url" alt="" loading="lazy" referrerpolicy="no-referrer" />
+}

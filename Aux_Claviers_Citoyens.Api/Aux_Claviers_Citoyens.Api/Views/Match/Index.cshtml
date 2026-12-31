@@ -1,0 +1,11 @@
+@model AffichageMatchs
+@{
+    ViewData["Title"] = "Matchs et scores";
+}
+<a class="back" asp-controller="Tournoi" asp-action="Details" asp-route-idTournoi="@Model.IdTournoi">← Retour au tournoi</a>
+<h1>Matchs et scores</h1>
+@if (Model.Matchs.Count == 0)
+{
+    <p class="empty">Aucun match programmé.</p>
+}
+<partial name="_Scores" model="Model" />

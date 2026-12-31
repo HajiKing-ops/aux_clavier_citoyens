@@ -1,0 +1,9 @@
+@model string
+@{
+    ViewData["Title"] = "Une erreur est survenue";
+}
+<section class="panel narrow">
+    <h1>Une erreur est survenue</h1>
+    <p>@Model</p>
+    <a class="button" asp-controller="Home" asp-action="Index">Retour à l’accueil</a>
+</section>

@@ -1,0 +1,9 @@
+@model JeuResponseDto
+@{
+    ViewData["Title"] = Model.titre_jeu;
+}
+<a class="back" asp-action="Index">← Tous les jeux</a>
+<h1>@Model.titre_jeu</h1>
+<div class="media">
+    <partial name="_Image" model="Model.url_image_jeu" />
+</div>

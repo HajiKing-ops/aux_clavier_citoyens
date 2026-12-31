@@ -1,0 +1,14 @@
+@model UtilisateurResponseDto
+@{
+    ViewData["Title"] = "Mon compte";
+}
+<h1>Mon compte</h1>
+<dl class="facts">
+    <div><dt>Nom</dt><dd>@Model.nom</dd></div>
+    <div><dt>Adresse e-mail</dt><dd>@Model.email</dd></div>
+    <div><dt>Identifiant</dt><dd>@Model.id</dd></div>
+</dl>
+<div class="actions section">
+    <a class="button" asp-action="Modifier">Modifier mon profil</a>
+    <a class="button button-quiet" asp-action="Rechercher">Rechercher un compte</a>
+</div>

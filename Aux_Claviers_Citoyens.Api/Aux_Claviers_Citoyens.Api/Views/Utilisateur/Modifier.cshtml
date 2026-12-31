@@ -1,0 +1,18 @@
+@model UpdateUtilisateurDto
+@{
+    ViewData["Title"] = "Modifier mon profil";
+}
+<a class="back" asp-action="Profil">← Mon compte</a>
+<section class="panel narrow">
+    <h1>Modifier mon profil</h1>
+    <div asp-validation-summary="ModelOnly" class="validation"></div>
+    <form class="stack" asp-action="Modifier" method="post">
+        <label asp-for="nom">Nom</label>
+        <input asp-for="nom" autocomplete="name" maxlength="60" />
+        <label asp-for="email">Adresse e-mail</label>
+        <input asp-for="email" type="text" inputmode="email" autocomplete="email" maxlength="200" />
+        <label for="pwd">Nouveau mot de passe (facultatif)</label>
+        <input id="pwd" name="pwd" type="password" autocomplete="new-password" minlength="8" maxlength="48" />
+        <button class="button" type="submit">Enregistrer</button>
+    </form>
+</section>

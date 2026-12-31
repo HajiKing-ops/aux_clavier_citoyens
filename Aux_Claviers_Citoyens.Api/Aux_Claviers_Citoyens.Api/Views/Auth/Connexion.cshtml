@@ -1,0 +1,16 @@
+@model LoginRequestDto
+@{
+    ViewData["Title"] = "Connexion";
+}
+<section class="panel narrow">
+    <h1>Connexion</h1>
+    <div asp-validation-summary="ModelOnly" class="validation"></div>
+    <form class="stack" asp-action="Connexion" method="post">
+        <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+        <label asp-for="Email">Adresse e-mail</label>
+        <input asp-for="Email" type="text" inputmode="email" autocomplete="username" required />
+        <label asp-for="Pwd">Mot de passe</label>
+        <input id="Pwd" name="Pwd" type="password" autocomplete="current-password" required />
+        <button class="button" type="submit">Se connecter</button>
+    </form>
+</section>

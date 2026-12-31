@@ -1,0 +1,16 @@
+@model StatutTournoi
+@switch (Model)
+{
+    case StatutTournoi.Planifie:
+        <span class="status">Planifié</span>
+        break;
+    case StatutTournoi.EnCours:
+        <span class="status status-live">En cours</span>
+        break;
+    case StatutTournoi.Termine:
+        <span class="status status-done">Terminé</span>
+        break;
+    default:
+        <span class="status">Statut inconnu</span>
+        break;
+}

@@ -1,0 +1,21 @@
+@model UtilisateurResponseDto
+@{
+    ViewData["Title"] = "Rechercher un compte";
+}
+<a class="back" asp-action="Profil">← Mon compte</a>
+<section class="panel narrow">
+    <h1>Rechercher un compte</h1>
+    <div asp-validation-summary="ModelOnly" class="validation"></div>
+    <form class="stack" asp-action="Rechercher" method="get">
+        <label for="id">Identifiant du compte</label>
+        <input id="id" name="id" type="number" min="1" required />
+        <button class="button" type="submit">Rechercher</button>
+    </form>
+    @if (Model != null)
+    {
+        <dl class="facts section">
+            <div><dt>Nom</dt><dd>@Model.nom</dd></div>
+            <div><dt>Adresse e-mail</dt><dd>@Model.email</dd></div>
+        </dl>
+    }
+</section>

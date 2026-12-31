@@ -1,0 +1,18 @@
+@model TournoiResponseDto
+@{
+    ViewData["Title"] = Model.nom_tournoi;
+}
+<a class="back" asp-action="Index">← Tous les tournois</a>
+<partial name="_Statut" model="Model.status_tournoi" />
+<h1>@Model.nom_tournoi</h1>
+<dl class="facts">
+    <div><dt>Jeu</dt><dd><a asp-controller="Jeu" asp-action="Details" asp-route-idJeu="@Model.Id_jeu">@Model.titre_jeu</a></dd></div>
+    <div><dt>Capacité</dt><dd>@Model.nombre_equipes_max équipes</dd></div>
+    <div><dt>Début (UTC)</dt><dd>@(Model.date_debut?.ToString("dd/MM/yyyy HH:mm") ?? "À venir")</dd></div>
+    <div><dt>Fin (UTC)</dt><dd>@(Model.date_fin?.ToString("dd/MM/yyyy HH:mm") ?? "À venir")</dd></div>
+</dl>
+<nav class="actions section" aria-label="Données du tournoi">
+    <a class="button" asp-controller="Equipe" asp-action="Index" asp-route-idTournoi="@Model.Id_tournoi">Équipes inscrites</a>
+    <a class="button button-quiet" asp-controller="Round" asp-action="Index" asp-route-idTournoi="@Model.Id_tournoi">Manches</a>
+    <a class="button button-quiet" asp-controller="Match" asp-action="Index" asp-route-idTournoi="@Model.Id_tournoi">Matchs et scores</a>
+</nav>
