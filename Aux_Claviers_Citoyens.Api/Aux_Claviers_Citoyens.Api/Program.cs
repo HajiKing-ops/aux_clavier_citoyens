@@ -1,4 +1,5 @@
 using Aux_Claviers_Citoyens.Api.Data;
+using Aux_Claviers_Citoyens.Api.Models;
 using Aux_Claviers_Citoyens.Api.Services;
 using Aux_Claviers_Citoyens.Api.Repository;
 using Aux_Claviers_Citoyens.Api.Interface;
@@ -22,10 +23,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 });
 
 // Register application services used by controllers
-builder.Services.AddScoped<IRoleService, RoleService>();
-builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
-builder.Services.AddScoped<IUtilisateurService,UtilisateurService>();
-builder.Services.AddScoped<IUtilisateurRepository, UtilisateurRepository>();
+builder.Services.AddScoped<AuthModel>();
+builder.Services.AddScoped<UtilisateurModel>();
 builder.Services.AddScoped<ITournoiService, TournoiService>();
 builder.Services.AddScoped<ITournoiRepository, TournoiRepository>();
 builder.Services.AddScoped<IJeuRepository, JeuRepository>();
@@ -82,7 +81,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             // Reading JWt from the HttpOnly AccessToken cookie
             OnMessageReceived = context =>
             {
-                var accessToken = context.Request.Cookies["AccessToken"];
+                var accessToken = context.Request.Cookies[AuthModel.AccessTokenCookie];
                 if (!string.IsNullOrWhiteSpace(accessToken))
                 {
                     context.Token = accessToken;
